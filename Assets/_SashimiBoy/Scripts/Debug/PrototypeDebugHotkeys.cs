@@ -13,8 +13,15 @@ namespace SashimiBoy
         [Header("Feedback")]
         public bool showToast = true;
 
+        private void Awake()
+        {
+            if (!PrototypeDebugAccess.IsAllowed) enabled = false;
+        }
+
         private void Update()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             if (Input.GetKeyDown(clearNextStageKey))
             {
                 SimulateClearNextStage();
@@ -33,6 +40,8 @@ namespace SashimiBoy
 
         public void SimulateClearNextStage()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             if (SaveManager.Instance == null || GameFlowManager.Instance == null)
             {
                 return;
@@ -75,6 +84,8 @@ namespace SashimiBoy
 
         public void GrantAllEquipment()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             if (SaveManager.Instance == null)
             {
                 return;
@@ -98,6 +109,8 @@ namespace SashimiBoy
 
         public void ResetSave()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.ResetSave();

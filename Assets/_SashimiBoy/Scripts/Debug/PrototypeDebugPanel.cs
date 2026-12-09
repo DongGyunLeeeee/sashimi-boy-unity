@@ -28,6 +28,12 @@ namespace SashimiBoy
 
         private void Awake()
         {
+            if (!PrototypeDebugAccess.IsAllowed)
+            {
+                enabled = false;
+                return;
+            }
+
             if (Instance != null && Instance != this)
             {
                 Destroy(this);
@@ -41,12 +47,16 @@ namespace SashimiBoy
 
         private void Start()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             TrySubscribeToSaveManager();
             Refresh();
         }
 
         private void Update()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             if (Input.GetKeyDown(toggleKey))
             {
                 SetVisible(panelObject == null || !panelObject.activeSelf);
@@ -71,6 +81,8 @@ namespace SashimiBoy
 
         private void CreateUi()
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             var canvasObject = new GameObject("PrototypeDebugPanel_Canvas");
             canvasObject.transform.SetParent(transform, false);
 
@@ -118,6 +130,8 @@ namespace SashimiBoy
 
         private void SetVisible(bool visible)
         {
+            if (!PrototypeDebugAccess.IsAllowed) return;
+
             if (panelObject == null)
             {
                 return;

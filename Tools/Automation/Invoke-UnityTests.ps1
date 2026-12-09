@@ -19,6 +19,9 @@ param(
     [Parameter(DontShow = $true)]
     [string[]]$InternalRequiredPersistentPath,
 
+    # Isolate test bootstrap from the user save; explicit per-test profiles keep disk coverage.
+    [switch]$UseVolatileValidationSave,
+
     [switch]$DryRun
 )
 
@@ -949,6 +952,10 @@ try {
     # Unity Test Framework 1.6.0 explicitly rejects -quit for command-line test runs.
     $editArguments = @('-batchmode', '-nographics', '-buildTarget', 'StandaloneWindows64', '-projectPath', $normalizedProjectPath, '-runTests', '-testPlatform', 'EditMode', '-testResults', $editXml, '-logFile', $editLog)
     $playArguments = @('-batchmode', '-nographics', '-buildTarget', 'StandaloneWindows64', '-projectPath', $normalizedProjectPath, '-runTests', '-testPlatform', 'PlayMode', '-testResults', $playXml, '-logFile', $playLog)
+    if ($UseVolatileValidationSave) {
+        $editArguments += '-stage1Validation'
+        $playArguments += '-stage1Validation'
+    }
 
     $result = [ordered]@{
         Tool                 = 'Invoke-UnityTests'
