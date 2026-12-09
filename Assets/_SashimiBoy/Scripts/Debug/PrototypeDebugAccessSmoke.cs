@@ -30,6 +30,7 @@ namespace SashimiBoy
             public string scene;
             public int missingScripts, destroyedSerializedReferences, activeCameras, activeMainCameras;
             public int activeAudioListeners, activeEventSystems, enabledSceneDebugHotkeys;
+            public int expectedEnabledSceneDebugHotkeys;
             public int saveManagers, gameFlowManagers, transitions, dayWorldFlows, debugCanvases;
         }
         [Serializable] private sealed class SmokeReport
@@ -175,7 +176,8 @@ namespace SashimiBoy
                 Require(evidence.missingScripts == 0 && evidence.destroyedSerializedReferences == 0, "scene-components-" + evidence.scene);
                 Require(evidence.activeAudioListeners == 1 && evidence.activeEventSystems == 1 && evidence.activeMainCameras == 1 && evidence.activeCameras >= 1, "scene-input-audio-camera-" + evidence.scene);
                 Require(evidence.saveManagers == 1 && evidence.gameFlowManagers == 1 && evidence.transitions == 1 && evidence.dayWorldFlows == 1, "scene-persistent-services-" + evidence.scene);
-                Require(evidence.enabledSceneDebugHotkeys == 0, "existing-scene-debug-disable-" + evidence.scene);
+                Require(!DayWorldFlow.Active, "direct-scene-inactive-dayworld-" + evidence.scene);
+                Require(evidence.enabledSceneDebugHotkeys == evidence.expectedEnabledSceneDebugHotkeys, "existing-scene-debug-policy-" + evidence.scene);
                 Require(evidence.debugCanvases == (Debug.isDebugBuild ? 1 : 0), "scene-debug-canvas-policy-" + evidence.scene);
             }
             Require(report.errors.Count == 0, "no-observed-runtime-console-errors");
@@ -201,7 +203,7 @@ namespace SashimiBoy
 
         private static SceneEvidence InspectScene(Scene scene)
         {
-            var evidence = new SceneEvidence { scene = scene.name };
+            var evidence = new SceneEvidence { scene = scene.name, expectedEnabledSceneDebugHotkeys = ExpectedSceneDebugHotkeys(scene.name) };
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<Component>(true))
                 {
@@ -223,6 +225,17 @@ namespace SashimiBoy
             evidence.transitions = Components<SceneTransitionService>().Count; evidence.dayWorldFlows = Components<DayWorldFlow>().Count;
             evidence.debugCanvases = DebugCanvasCount();
             return evidence;
+        }
+
+        private static int ExpectedSceneDebugHotkeys(string sceneName)
+        {
+            // Direct scene loads use a fresh save with DayWorld inactive. The shipped
+            // Stage1/2/3 scenes keep one enabled development hotkey component on this
+            // path. Stage1/2 bridge suppression applies to active story entry instead.
+            // Release components must still disable themselves regardless of that baseline.
+            if (!Debug.isDebugBuild) return 0;
+            return sceneName == "Stage01_Salmon" || sceneName == "Stage02_Rockfish" ||
+                sceneName == "Stage03_Flounder" ? 1 : 0;
         }
 
         private static List<T> Components<T>() where T : Component => Resources.FindObjectsOfTypeAll<T>().Where(item => item != null && item.gameObject.scene.IsValid()).ToList();
