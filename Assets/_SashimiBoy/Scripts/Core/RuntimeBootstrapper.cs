@@ -21,7 +21,10 @@ namespace SashimiBoy
             root.AddComponent<GameFlowManager>();
             root.AddComponent<SceneTransitionService>();
             root.AddComponent<DayWorldFlow>();
-            root.AddComponent<PrototypeDebugPanel>();
+            if (PrototypeDebugAccess.IsAllowed)
+            {
+                root.AddComponent<PrototypeDebugPanel>();
+            }
         }
     }
 }

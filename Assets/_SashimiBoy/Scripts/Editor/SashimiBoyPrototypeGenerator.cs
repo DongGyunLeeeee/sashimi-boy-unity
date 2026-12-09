@@ -218,7 +218,7 @@ namespace SashimiBoy.EditorTools
             systems.AddComponent<SaveManager>();
             systems.AddComponent<GameFlowManager>();
             systems.AddComponent<SceneTransitionService>();
-            systems.AddComponent<PrototypeDebugHotkeys>();
+            systems.AddComponent<PrototypeDebugHotkeys>().enabled = PrototypeDebugAccess.IsAllowed;
             CreateBasicCamera(new Vector3(0f, 8f, -8f), Quaternion.Euler(55f, 0f, 0f));
             CreateDirectionalLight();
             SaveActiveScene(SashimiBoyConstants.Scenes.Bootstrap);
@@ -670,7 +670,7 @@ namespace SashimiBoy.EditorTools
         private static void AddDebugHotkeys()
         {
             var debug = new GameObject("PrototypeDebugHotkeys");
-            debug.AddComponent<PrototypeDebugHotkeys>();
+            debug.AddComponent<PrototypeDebugHotkeys>().enabled = PrototypeDebugAccess.IsAllowed;
         }
 
         private static void CreateDefaultDataAssets()
