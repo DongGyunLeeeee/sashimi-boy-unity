@@ -96,7 +96,7 @@ namespace SashimiBoy.EditorTools
             var item = new PlayerBuild
             {
                 kind = kind, executable = executable, productName = product, reportPath = reportPath,
-                arguments = new[] { "-batchmode", "-nographics", "-debugAccessSmoke", "-debugAccessSmokeReport", reportPath,
+                arguments = new[] { "-batchmode", "-debugAccessSmoke", "-debugAccessSmokeReport", reportPath,
                     "-debugAccessSmokeProduct", product, "-debugAccessSmokeExpectedDevelopment", development ? "true" : "false",
                     "-logFile", Path.Combine(directory, "Player.log") }
             };

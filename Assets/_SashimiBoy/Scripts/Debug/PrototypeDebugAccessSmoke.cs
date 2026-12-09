@@ -99,6 +99,7 @@ namespace SashimiBoy
             Require(bool.TryParse(Argument("-debugAccessSmokeExpectedDevelopment"), out bool expectedDevelopment), "expected-build-kind-supplied");
             Require(Debug.isDebugBuild == expectedDevelopment, "actual-player-build-kind");
             Require(PrototypeDebugAccess.IsAllowed == Debug.isDebugBuild, "actual-player-access-policy");
+            Require(SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null, "actual-graphics-device-present");
             AssertQaSave();
             yield return null;
             yield return null;

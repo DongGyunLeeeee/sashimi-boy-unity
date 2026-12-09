@@ -22,6 +22,9 @@ param(
     # Isolate test bootstrap from the user save; explicit per-test profiles keep disk coverage.
     [switch]$UseVolatileValidationSave,
 
+    # Use a graphics device for rendering-dependent tests; keep headless behavior by default.
+    [switch]$EnableGraphics,
+
     [switch]$DryRun
 )
 
@@ -956,12 +959,18 @@ try {
         $editArguments += '-stage1Validation'
         $playArguments += '-stage1Validation'
     }
+    if ($EnableGraphics) {
+        $compileArguments = @($compileArguments | Where-Object { $_ -cne '-nographics' })
+        $editArguments = @($editArguments | Where-Object { $_ -cne '-nographics' })
+        $playArguments = @($playArguments | Where-Object { $_ -cne '-nographics' })
+    }
 
     $result = [ordered]@{
         Tool                 = 'Invoke-UnityTests'
         Success              = $false
         ExitCode             = 0
         DryRun               = $effectiveDryRun
+        GraphicsEnabled      = [bool]$EnableGraphics
         ProjectPath          = $normalizedProjectPath
         ArtifactsPath        = $normalizedArtifactsPath
         SummaryPath          = $summaryPath
@@ -1212,6 +1221,7 @@ catch {
             Success        = $false
             ExitCode       = 1
             DryRun         = $effectiveDryRun
+            GraphicsEnabled = [bool]$EnableGraphics
             ProjectPath    = $ProjectPath
             ArtifactsPath  = $ArtifactsPath
             SummaryWritten = $false
