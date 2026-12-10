@@ -97,6 +97,16 @@ namespace SashimiBoy
                     current.currentStageId = SashimiBoyConstants.StageIds.Sole;
             }
 
+            // A completed Day3 save may predate the playable Day4 route. Unlock
+            // access once without issuing plates, clear counts, or equipment again.
+            if (DayWorldRules.Active(current) && current.dayWorld.day == 4 && current.dayWorld.nightsSlept >= 3)
+            {
+                current.UnlockStage(SashimiBoyConstants.StageIds.Mullet);
+                if (current.currentStageId == SashimiBoyConstants.StageIds.Salmon || current.currentStageId == SashimiBoyConstants.StageIds.Rockfish ||
+                    current.currentStageId == SashimiBoyConstants.StageIds.Sole)
+                    current.currentStageId = SashimiBoyConstants.StageIds.Mullet;
+            }
+
             OnSaveLoaded?.Invoke(current);
         }
 

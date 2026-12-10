@@ -1,0 +1,54 @@
+{
+    "algorithm": "Stage04Mullet-1",
+    "coordinateContract": "Source-backed compact OBJ inputs; proper 180-degree Y rotation for Whole/Head/Fillet gives head +Z, working face +Y; positive uniform scene scale. Original OBJ/FBX/texture bytes are unchanged.",
+    "capContract": "Existing closed-plane fillet clipping; original exterior UV interpolation; opaque untextured cap color measured from the actual fillet diffuse UV samples. Runtime swaps immutable meshes only.",
+    "skinContract": "Original Whole exterior triangles clipped to the working side; inward 1.5mm shell and boundary walls, separate discarded skins. Attached and separated fillets use the same actual Fillet mesh/material and pose.",
+    "compatibilityContract": "Four dormant legacy-library parts satisfy the unchanged assembly schema; only the two whole-side fillets are playable or emitted.",
+    "inputSha256": [
+        "7ec550d455ca686e58d5879f49156f89c02ed2aadce2dca42869123a1638dab9",
+        "5b020b55f78f5b38a573214ac48406d4def88b46c117a83d0d25090b3d35ab98",
+        "013c6982ef40b5813b9faef3cb3f21514c6a5dc23344aab4f87fa928facd8fe7",
+        "844ed1fe9f0bdfecaf852a6e90de2cc884ebef8e920521996833f8600a85cb18"
+    ],
+    "textureSha256": [
+        "3694774aab91eecd4b54127f3dd1bbba9d05d2b717a03e2f59d106425d4c233b",
+        "de0349e381e80715ac4a5178e442fbec28a4c90e022eb1df743f3cb0d0d6670b",
+        "c25e2e2dd403ceeae19476ded6e116b0f7f5e7ca58785300a06ac729b663e337",
+        "8e1afe297a14a0e815a934eab0d931a6dd7b2a16c1dfe889999da782c1cb75f7"
+    ],
+    "vertices": [
+        46885,
+        53982,
+        59735,
+        14276
+    ],
+    "triangles": [
+        21742,
+        24646,
+        27857,
+        6439
+    ],
+    "cacheVertices": [
+        59735,
+        56924,
+        52942,
+        48492,
+        43568,
+        38430,
+        32890,
+        27541,
+        22043,
+        16722,
+        11273,
+        5715
+    ],
+    "neckZ": 0.1292547732591629,
+    "coreBottomY": -0.024327702820301057,
+    "coreTopY": 0.0250822976231575,
+    "fleshColor": {
+        "r": 0.8303921222686768,
+        "g": 0.6490195989608765,
+        "b": 0.6572545170783997,
+        "a": 1.0
+    }
+}

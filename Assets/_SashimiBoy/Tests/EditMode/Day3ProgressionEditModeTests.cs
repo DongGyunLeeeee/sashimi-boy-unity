@@ -76,7 +76,12 @@ namespace SashimiBoy.Tests
             Assert.That(Rule("BedAvailable", save), Is.EqualTo(true));
             Assert.That(Rule("Sleep", save), Is.EqualTo(true));
             Assert.That(Get(progress, "pendingStageClear"), Is.EqualTo(3));
-            Assert.That(Get(progress, "beat").ToString(), Is.EqualTo("Complete"));
+            Assert.That(Get(progress, "day"), Is.EqualTo(4));
+            Assert.That(Get(progress, "beat").ToString(), Is.EqualTo("Wake"));
+            Assert.That(Rule("Sleep", save), Is.EqualTo(false));
+            Assert.That(Rule("ContinueAfterStageClear", save), Is.EqualTo(true));
+            Assert.That(Get(progress, "beat").ToString(), Is.EqualTo("Work"));
+            Assert.That(Rule("RequiredNpc", save), Is.EqualTo("seongho"));
             string once = JsonUtility.ToJson(save);
             Assert.That(Rule("ContinueAfterStageClear", save), Is.EqualTo(false));
             Assert.That(Rule("Sleep", save), Is.EqualTo(false));
@@ -172,14 +177,20 @@ namespace SashimiBoy.Tests
         }
 
         [Test]
-        public void AlreadyCompletedDay3_IsNotRewoundByTheNewConversationOrder()
+        public void AlreadyCompletedDay3_AdvancesToDay4WithoutReplayingTheEarlierConversationOrder()
         {
             var save = FreshDay3(); var progress = Get(save, "dayWorld");
             Set(progress, "beat", Beat("Complete")); Set(progress, "nightsSlept", 3);
             Set(progress, "pendingStageClear", 3);
-            string before = JsonUtility.ToJson(save);
             RuntimeReflection.Invoke(progress, "Normalize");
-            Assert.That(JsonUtility.ToJson(save), Is.EqualTo(before));
+            Assert.That(Get(progress, "day"), Is.EqualTo(4));
+            Assert.That(Get(progress, "beat").ToString(), Is.EqualTo("Wake"));
+            Assert.That(Get(progress, "pendingStageClear"), Is.EqualTo(3));
+            Assert.That(((IList)Get(progress, "completedDialogues")).Contains("3:jaehoon"), Is.False,
+                "A completed day is not rewound to the old missing-dialogue gate.");
+            string once = JsonUtility.ToJson(save);
+            RuntimeReflection.Invoke(progress, "Normalize");
+            Assert.That(JsonUtility.ToJson(save), Is.EqualTo(once));
         }
 
         [TestCase("MorningConversation")]

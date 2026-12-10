@@ -403,7 +403,7 @@ namespace SashimiBoy.Tests
         }
 
         [UnityTest]
-        public IEnumerator Day3ClearScreen_SaveFailureRetainsState_TitleAndResumeKeepStage4Unavailable()
+        public IEnumerator Day3ClearScreen_SaveFailureRetainsState_TitleAndResumeCanContinueIntoDay4()
         {
             Set(Progress, "active", true);
             Set(Progress, "day", 3);
@@ -424,16 +424,15 @@ namespace SashimiBoy.Tests
             ((IList)Get(Current,"ownedEquipmentIds")).Add("DawSoftware");
             ((IList)Get(Current, "ownedEquipmentIds")).Add("Plugin");
             Call(save, "Save");
+            Call(save, "LoadOrCreate"); // Normalize the former completed-Day3 save.
             Call(flow, "ContinueGame");
             yield return WaitScene("KevinHome");
             var screen = Find("DayWorldStageClearScreen");
             Assert.That(((Text)Get(screen, "title")).text, Is.EqualTo("3스테이지 클리어"));
             var next = (Button)Get(screen, "continueButton");
-            Assert.That(next.interactable, Is.False);
-            Assert.That(next.GetComponentInChildren<Text>().text, Is.EqualTo("다음 스테이지 준비 중"));
+            Assert.That(next.interactable, Is.True);
+            Assert.That(next.GetComponentInChildren<Text>().text, Is.EqualTo("이어서 하기"));
             string checkpoint = JsonUtility.ToJson(Current);
-            next.onClick.Invoke();
-            Assert.That(JsonUtility.ToJson(Current), Is.EqualTo(checkpoint));
             string actualPath = (string)Get(save, "validationSavePath");
             try
             {
@@ -454,8 +453,15 @@ namespace SashimiBoy.Tests
             ((Button)Get(Find("DayWorldSceneDirector"), "continueButton")).onClick.Invoke();
             yield return WaitScene("KevinHome");
             screen = Find("DayWorldStageClearScreen");
-            Assert.That(((Button)Get(screen, "continueButton")).interactable, Is.False);
+            Assert.That(((Button)Get(screen, "continueButton")).interactable, Is.True);
             Assert.That(JsonUtility.ToJson(Current), Is.EqualTo(checkpoint));
+            ((Button)Get(screen, "continueButton")).onClick.Invoke();
+            yield return WaitScene("KevinHome");
+            Assert.That(Get(Progress, "day"), Is.EqualTo(4));
+            Assert.That(Get(Progress, "beat").ToString(), Is.EqualTo("Work"));
+            Assert.That(Get(Progress, "pendingStageClear"), Is.Zero);
+            Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules", "RequiredNpc", Current), Is.EqualTo("seongho"));
+            Assert.That(((IList)Get(Current, "ownedEquipmentIds")).Count, Is.EqualTo(3));
         }
 
         [UnityTest]

@@ -25,7 +25,8 @@ namespace SashimiBoy
         private Quaternion conversationRotation;
         private float flinchPitch;
         public string Prompt => displayName + "와 대화";
-        public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId);
+        public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId) &&
+            DayWorldRules.NpcSceneAvailable(SaveManager.Instance.Current, npcId, gameObject.scene.name);
 
         public void Interact(GameObject actor)
         {
