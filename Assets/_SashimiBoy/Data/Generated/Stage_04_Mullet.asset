@@ -17,9 +17,9 @@ MonoBehaviour:
   order: 4
   fishType: 3
   hiphopGenre: Boom Trap / Jazz Trap
-  bpm: 110
+  bpm: 104
   defaultDifficulty: 1
-  sceneName: FishStageTemplate
+  sceneName: Stage04_Mullet
   requiredPreviousStageId: STAGE_03_SOLE
   nextStageId: STAGE_05_MACKEREL
   rewardEquipment: 3

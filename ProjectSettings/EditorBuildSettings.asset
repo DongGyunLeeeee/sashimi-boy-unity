@@ -32,4 +32,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_SashimiBoy/Scenes/Stage03_Flounder.unity
     guid: 4299b10b78d39df4aa2e39fe70894073
+  - enabled: 1
+    path: Assets/_SashimiBoy/Scenes/Stage04_Mullet.unity
+    guid: cfb3fe4627cb28e4192f210be2ab63cc
   m_configObjects: {}

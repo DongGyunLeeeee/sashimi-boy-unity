@@ -25,7 +25,8 @@ namespace SashimiBoy
         private Quaternion conversationRotation;
         private float flinchPitch;
         public string Prompt => displayName + "와 대화";
-        public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId);
+        public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId) &&
+            DayWorldRules.NpcSceneAvailable(SaveManager.Instance.Current, npcId, gameObject.scene.name);
 
         public void Interact(GameObject actor)
         {
@@ -33,6 +34,14 @@ namespace SashimiBoy
             var save = SaveManager.Instance.Current;
             if (!DayWorldRules.NpcAvailable(save, day, npcId))
             { DayWorldFlow.Instance.Notice(DayWorldRules.Objective(save)); return; }
+            BeginConversation(actor, save.dayWorld.day, save.dayWorld.beat);
+        }
+
+        private void BeginConversation(GameObject actor, int storyDay, DayWorldBeat storyBeat)
+        {
+            var lines = DayWorldScenario.LinesForNpc(storyDay, storyBeat, npcId);
+            if (lines.Length == 0) return;
+
             playerRig = actor.GetComponent<KevinFirstPersonCameraRig>();
             view = playerRig != null ? playerRig.controlledCamera : Camera.main;
             if (view == null || faceAnchor == null) return;
@@ -61,8 +70,7 @@ namespace SashimiBoy
             runner.OnDialogueFinished += Finished;
             runner.OnDialogueCancelled += Cancelled;
             runner.OnLineShown += LineShown;
-            string encounterId = save.dayWorld.day == 3 && npcId == "cheolsu" ? "cheolsu_day3" : npcId;
-            runner.Play(DayWorldScenario.Lines(encounterId));
+            runner.Play(lines);
         }
         private bool TryConversationPosition(GameObject actor, KevinBodyRig body, out Vector3 position)
         {
@@ -107,6 +115,8 @@ namespace SashimiBoy
             if (line.actionId == "motorcycle_stop" && motorcycle != null) StartCoroutine(StopMotorcycle());
             else if (line.actionId == "kevin_flinch") StartCoroutine(Flinch());
             else if (line.actionId == "handshake") StartCoroutine(HandshakeBeat(line.text));
+            else if (line.actionId == "kevin_quiet" || line.actionId == "motorcycle_depart")
+                DayWorldFlow.Instance?.Notice(line.text);
         }
         private IEnumerator HandshakeBeat(string caption)
         {

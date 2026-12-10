@@ -24,6 +24,8 @@ namespace SashimiBoy
         public GameObject startPanel,pausePanel,failurePanel,resultPanel;
         public Text resultText;
         public Image songFill;
+        public bool IsMullet => chart is Stage04Chart;
+        public string FishDisplayName => IsMullet ? "숭어" : "가자미";
         public Stage03RunState Run {get;}=new Stage03RunState();
         public int Score {get;private set;}
         public int Combo {get;private set;}
@@ -347,7 +349,7 @@ namespace SashimiBoy
             if(slices.Count>=24)throw new InvalidOperationException("Too many Stage3 slices.");
             var go=Instantiate(assembly.sashimiSlicePrefab,sliceRoot);
             var slot=plateSlots[slices.Count];
-            go.name="Stage03_Slice_"+slices.Count;
+            go.name=(IsMullet ? "Stage04_Slice_" : "Stage03_Slice_")+slices.Count;
             go.transform.SetPositionAndRotation(slot.position,slot.rotation);
             go.transform.localScale=Vector3.one*sliceUniformScale;
             float bottom=float.PositiveInfinity;
@@ -397,8 +399,12 @@ namespace SashimiBoy
                 try
                 {
                     GameFlowManager.Instance.CompleteStage(new StageClearPayload
-                    {stageId=SashimiBoyConstants.StageIds.Sole,nextStageId=SashimiBoyConstants.StageIds.Mullet,
-                     fishType=FishType.Sole,rewardPlates=1,accuracy01=Accuracy01,yield01=1,score=Score,allNasty=false});
+                    {
+                        stageId=IsMullet ? SashimiBoyConstants.StageIds.Mullet : SashimiBoyConstants.StageIds.Sole,
+                        nextStageId=IsMullet ? SashimiBoyConstants.StageIds.Mackerel : SashimiBoyConstants.StageIds.Mullet,
+                        fishType=IsMullet ? FishType.Mullet : FishType.Sole,
+                        rewardPlates=1,accuracy01=Accuracy01,yield01=1,score=Score,allNasty=false
+                    });
                     clearApplied=!DayWorldFlow.Active||manager.Current.dayWorld.beat!=before;
                 }
                 catch(IOException){clearApplied=manager.Current.dayWorld.beat!=before;}
@@ -408,7 +414,10 @@ namespace SashimiBoy
             try {manager.Save();ClearRecorded=true;}
             catch(IOException){resultText.text="회 한 접시 완성\n클리어 기록을 저장하지 못했습니다.\nF 또는 버튼으로 저장을 다시 시도하세요.";return false;}
             catch(UnauthorizedAccessException){resultText.text="회 한 접시 완성\n저장할 수 없습니다. F 또는 버튼으로 다시 시도하세요.";return false;}
-            resultText.text="STAGE 03 CLEAR · 회 한 판 완성\n\nSCORE  "+Score+"\nMAX COMBO  "+MaxCombo+"\nYIELD  100.0%\n회 24점 · 철수와 이야기하세요";
+            string stageResult = IsMullet ? "STAGE 04 CLEAR" : "STAGE 03 CLEAR";
+            string nextNpc = IsMullet ? "민재" : "철수";
+            resultText.text=stageResult+" · 회 한 판 완성\n\nSCORE  "+Score+"\nMAX COMBO  "+MaxCombo+
+                "\nYIELD  100.0%\n회 24점 · "+nextNpc+"와 이야기하세요";
             return true;
         }
         public void ReturnToShop()
@@ -429,7 +438,7 @@ namespace SashimiBoy
         {
             if(hudView!=null){hudView.Refresh();return;}
             if(chart==null||titleText==null)return;
-            titleText.text="가자미 · "+(Run.Completed?"회 한 접시 완성":chart.phases[Run.Phase].label);
+            titleText.text=FishDisplayName+" · "+(Run.Completed?"회 한 접시 완성":chart.phases[Run.Phase].label);
             statusText.text="회 "+slices.Count+" / 24    점수 "+Score+"    콤보 "+Combo+
                 (!Run.Completed?"    손질 "+Run.Hits+" / "+Run.RequiredHits:"");
             if(songFill!=null)
