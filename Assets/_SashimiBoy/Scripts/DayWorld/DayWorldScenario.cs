@@ -2,11 +2,27 @@ namespace SashimiBoy
 {
     // PDF: Scenario/대본.pdf, SHA-256 a0278fbd458d583bd83982221621e65e731607d628d2b39c11e6489a80827378.
     // Speaker/thought/action are separate; headings, biographies and page footers are never played as dialogue.
-    public static class DayWorldScenario
+    public static partial class DayWorldScenario
     {
         static DialogueLine Say(string speaker, string text, int page) => new DialogueLine { speaker=speaker, text=text, sourcePage=page };
         static DialogueLine Think(string text, int page) => new DialogueLine { speaker="케빈 · 속마음", text=text, kind=DialogueLineKind.Thought, sourcePage=page };
         static DialogueLine Act(string id, string source, int page) => new DialogueLine { kind=DialogueLineKind.Action, actionId=id, text=source, sourcePage=page, autoAdvanceDelay=1.1f };
+        public static DialogueLine[] LinesForNpc(int storyDay, DayWorldBeat storyBeat, string npcId)
+        {
+            if (storyDay < 1 || storyDay > 4) return System.Array.Empty<DialogueLine>();
+            if (storyDay < 4)
+                return Lines(storyDay == 3 && npcId == "cheolsu" ? "cheolsu_day3" : npcId);
+
+            // Scene availability and saved progression are still owned by DayWorldRules.
+            return Lines((storyBeat, npcId) switch
+            {
+                (DayWorldBeat.Work, "seongho") => "seongho_day4",
+                (DayWorldBeat.AfterWorkConversation, "minjae") => "minjae_day4",
+                (DayWorldBeat.EveningConversation, "misuk") => "misuk_day4",
+                _ => null
+            });
+        }
+
         public static DialogueLine[] Lines(string id)
         {
             switch (id)
@@ -55,6 +71,9 @@ namespace SashimiBoy
                     Say("재훈","그래도 기술이지 뭐.",0), Say("재훈","나는 이번에 여의도로 옮겼거든.",0), Say("케빈","회사?",0),
                     Say("재훈","응. 자산운용 쪽.",0), Think("(갑자기 내 손에서 광어 냄새가 심해진 것 같다.)",0),
                     Say("재훈","너 음악 한다고 했었잖아.",0), Say("케빈","어. 아직 해.",0), Say("재훈","아직?",0), Think("(‘아직’?)",0) };
+                case "seongho_day4": return SeonghoDayFour();
+                case "minjae_day4": return MinjaeDayFour();
+                case "misuk_day4": return MisukDayFour();
                 default: return new DialogueLine[0];
             }
         }
