@@ -58,6 +58,8 @@ namespace SashimiBoy
         private Vector3 fishLongAxisLocal=Vector3.right;
         private Bounds lastPreparationBounds;
         private bool hasPreparationBounds;
+        private Transform mulletNeckTransform;
+        private Vector3 mulletNeckLocalPoint;
         private int phaseBaseScore;
         private int hitAttempts;
         private int preparedFillet=-1;
@@ -261,6 +263,7 @@ namespace SashimiBoy
         private Vector3 CutDirection(int phase)
         {
             if(phase>=6)return fillets[phase-6].meshFilter.transform.right;
+            if (phase == 0 && IsMullet) return GetMulletNeckTransform().right;
             Vector3 longitudinal=Vector3.ProjectOnPlane(assembly.transform.TransformDirection(fishLongAxisLocal),Vector3.up).normalized;
             return phase==0?Vector3.Cross(Vector3.up,longitudinal):longitudinal;
         }
@@ -273,9 +276,12 @@ namespace SashimiBoy
                 float z=surface.cutCache.cutPositions[index];
                 return surface.meshFilter.transform.TransformPoint(new Vector3(bounds.center.x,bounds.max.y,z));
             }
+            float progress=Mathf.Clamp01(ordinal/(float)Mathf.Max(1,Run.RequiredHits-1));
+            if (phase == 0 && IsMullet)
+                return PreparationWorkPoint(phase) + CutDirection(phase) * ((progress - .5f) * .04f);
+
             var boundsBody=PreparationBodyBounds(phase);
             var point=PreparationWorkPoint(phase);
-            float progress=Mathf.Clamp01(ordinal/(float)Mathf.Max(1,Run.RequiredHits-1));
             if(phase!=3)point+=CutDirection(phase)*(progress-.5f)*(phase==0?.04f:.12f);
             point.x=Mathf.Clamp(point.x,boundsBody.min.x,boundsBody.max.x);
             point.z=Mathf.Clamp(point.z,boundsBody.min.z,boundsBody.max.z);return point;
@@ -314,8 +320,31 @@ namespace SashimiBoy
             }
             else {cooking.ClearSupportPoint();cooking.SetWorkPoint(PreparationWorkPoint(Run.Phase));}
         }
+        private Transform GetMulletNeckTransform()
+        {
+            if (mulletNeckTransform != null) return mulletNeckTransform;
+
+            // Stage04PlayableAuthoring assigns the neck cap to the headless mesh's flesh submesh.
+            const int neckCap = 1;
+            var headless = assembly.bodyStates[(int)FlounderBodyState.HeadRemovedFish];
+            var surface = headless.GetComponentInChildren<MeshFilter>(true);
+            var mesh = surface != null ? surface.sharedMesh : null;
+            if (mesh == null || mesh.subMeshCount <= neckCap || mesh.GetIndexCount(neckCap) == 0)
+                throw new InvalidOperationException("Stage4 needs the authored mullet neck cap.");
+
+            Bounds cap = mesh.GetSubMesh(neckCap).bounds;
+            mulletNeckLocalPoint = new Vector3(cap.center.x, cap.max.y, cap.center.z);
+            mulletNeckTransform = surface.transform;
+            return mulletNeckTransform;
+        }
         public Vector3 PreparationWorkPoint(int phase)
         {
+            if (phase == 0 && IsMullet)
+            {
+                Transform neck = GetMulletNeckTransform();
+                return neck.TransformPoint(mulletNeckLocalPoint);
+            }
+
             Bounds bounds=PreparationBodyBounds(phase);Vector3 point=bounds.center;
             if(phase==0)
             {

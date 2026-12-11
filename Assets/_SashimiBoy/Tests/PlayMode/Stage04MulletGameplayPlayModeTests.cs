@@ -139,6 +139,61 @@ namespace SashimiBoy.Tests
             Assert.That(CountMulletPlates(), Is.EqualTo(1));
         }
 
+        [UnityTest]
+        public IEnumerator MulletHeadStrokes_ContactTheNeckAcrossTheSweepAndAtSeparation()
+        {
+            int headlessState = (int)Enum.Parse(RuntimeReflection.RuntimeType("SashimiBoy.FlounderBodyState"), "HeadRemovedFish");
+            var headless = ((GameObject[])Get(Assembly, "bodyStates"))[headlessState];
+            var capMesh = headless.GetComponentInChildren<MeshFilter>(true);
+            Bounds cap = capMesh.sharedMesh.GetSubMesh(1).bounds;
+            var cooking = Get(controller, "cooking");
+            var bladeContact = (Transform)Get(cooking, "contact");
+            float duration = (float)RuntimeReflection.InvokeStatic("SashimiBoy.Stage03CookingView", "DurationForPhase", 0);
+            float contactTime = duration * (float)Get(cooking, "ContactFraction");
+            var notes = (double[])Get(Phase, "noteTimesMs");
+            int requiredHits = Value<int>(Run, "RequiredHits");
+            float firstX = 0f;
+            float lastX = 0f;
+
+            Vector3 workPoint = (Vector3)Call(controller, "PreparationWorkPoint", 0);
+            Vector3 workPointLocal = capMesh.transform.InverseTransformPoint(workPoint);
+            Assert.That(workPointLocal.x, Is.EqualTo(cap.center.x).Within(.00001f));
+            AssertNeckContact(workPointLocal, cap);
+
+            for (int note = 0; note < requiredHits; note++)
+            {
+                Assert.That(Call(controller, "SubmitAt", notes[note]), Is.EqualTo(true));
+                Matrix4x4 worldToNeck = capMesh.transform.worldToLocalMatrix;
+                Call(controller, "AdvancePresentation", contactTime);
+                Assert.That(Value<bool>(cooking, "ContactDelivered"), Is.True);
+                Vector3 contactLocal = worldToNeck.MultiplyPoint3x4(bladeContact.position);
+                AssertNeckContact(contactLocal, cap);
+                if (note == 0) firstX = contactLocal.x;
+                lastX = contactLocal.x;
+                Call(controller, "AdvancePresentation", .5f);
+            }
+
+            Assert.That(firstX, Is.LessThan(cap.center.x));
+            Assert.That(lastX, Is.GreaterThan(cap.center.x));
+            Assert.That(Value<bool>(Assembly, "HeadRemoved"), Is.False);
+
+            double deadline = (double)Get(Phase, "endTimeMs");
+            Call(controller, "TickAt", deadline + 1d);
+            Assert.That(Value<int>(controller, "PendingVisualCuts"), Is.EqualTo(1));
+            Matrix4x4 beforeSeparation = capMesh.transform.worldToLocalMatrix;
+            Call(controller, "AdvancePresentation", contactTime);
+            Assert.That(Value<bool>(Assembly, "HeadRemoved"), Is.True);
+            AssertNeckContact(beforeSeparation.MultiplyPoint3x4(bladeContact.position), cap);
+            yield return null;
+        }
+
+        private static void AssertNeckContact(Vector3 point, Bounds cap)
+        {
+            Assert.That(point.x, Is.InRange(cap.min.x, cap.max.x));
+            Assert.That(point.y, Is.EqualTo(cap.max.y).Within(.00001f));
+            Assert.That(point.z, Is.EqualTo(cap.center.z).Within(.00001f));
+        }
+
         private int CountMulletPlates()
         {
             var fish = Enum.Parse(RuntimeReflection.RuntimeType("SashimiBoy.FishType"), "Mullet");
