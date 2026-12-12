@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SashimiBoy
 {
     [CreateAssetMenu(menuName="Sashimi Boy/Stage03 Chart")]
-    public sealed class Stage03Chart : ScriptableObject
+    public class Stage03Chart : ScriptableObject
     {
         public const int PhaseCount=8;
         public const int TurnPhase=3;
@@ -26,7 +26,7 @@ namespace SashimiBoy
             if(noteCount<=0)throw new ArgumentOutOfRangeException(nameof(noteCount));
             return checked((noteCount*SuccessPercent+99)/100);
         }
-        public void Validate()
+        public virtual void Validate()
         {
             if (music == null || phases==null || phases.Length != PhaseCount || analysisVersion<3 ||
                 !string.Equals(sourceSha256,ApprovedSourceSha256,StringComparison.Ordinal) ||

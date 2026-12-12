@@ -68,3 +68,9 @@ Assets/_SashimiBoy/Audio/Music/Stage_03_Flounder/*.meta whitespace=-blank-at-eol
 # Preserve canonical Unity YAML empty scalar spacing for the NPC intake only.
 Assets/_SashimiBoy/Art/Generated/Stage03NpcAssets.meta whitespace=-blank-at-eol
 Assets/_SashimiBoy/Art/Generated/Stage03NpcAssets/** whitespace=-blank-at-eol
+
+# Stage4 geometry inputs contain hundreds of thousands of generated OBJ rows.
+Assets/_SashimiBoy/Art/Generated/Stage04Mullet/Inputs/*.obj filter=lfs diff=lfs merge=lfs -text
+# Keep Unity's canonical empty metadata fields for these two new assets.
+Assets/_SashimiBoy/Art/Resources/Stage04WorldAssets.asset.meta whitespace=-blank-at-eol
+Assets/_SashimiBoy/Data/Generated/Stage04PlayableChart.asset.meta whitespace=-blank-at-eol

@@ -385,14 +385,14 @@ namespace SashimiBoy.Tests
             Assert.That(Call(Find("SimpleTopDownPlayerController"),"get_InputEnabled"),Is.EqualTo(false));
             Assert.That(Cursor.lockState,Is.EqualTo(CursorLockMode.None));
             var continueStage=(Button)Field(complete,"continueButton");
-            if(clearedDay==3)
+            if(clearedDay==4)
             {
                 Assert.That(continueStage.interactable,Is.False);
                 Assert.That(continueStage.GetComponentInChildren<Text>().text,Is.EqualTo("다음 스테이지 준비 중"));
                 string unchanged=JsonUtility.ToJson(Current);
                 continueStage.onClick.Invoke();
                 Assert.That(JsonUtility.ToJson(Current),Is.EqualTo(unchanged));
-                Assert.That(Field(Progress,"pendingStageClear"),Is.EqualTo(3));
+                Assert.That(Field(Progress,"pendingStageClear"),Is.EqualTo(4));
                 Assert.That(Call(flow,"get_Busy"),Is.EqualTo(true));
                 Assert.That(EventSystem.current.currentSelectedGameObject,Is.EqualTo(((Button)Field(complete,"saveAndExitButton")).gameObject));
                 RoundTrip();
