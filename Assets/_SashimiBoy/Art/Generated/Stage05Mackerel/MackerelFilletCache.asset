@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a116f5b48c344d9e9d8d59da09b1cd52, type: 3}
+  m_Name: MackerelFilletCache
+  m_EditorClassIdentifier: Assembly-CSharp::SashimiBoy.Stage03FilletCutCache
+  modelRole: MackerelWholeFillet
+  remainingMeshes:
+  - {fileID: 4300000, guid: 1bf5dcb1ff5b9fa418179bb24dc4afcf, type: 2}
+  - {fileID: 4300000, guid: bd24369bddcfd544490f2e2e94464972, type: 2}
+  - {fileID: 4300000, guid: 75cd63a01191517449a8b8baf81a7892, type: 2}
+  - {fileID: 4300000, guid: feffe126226b65646a5fee24d4e1487c, type: 2}
+  - {fileID: 4300000, guid: b48084fd039876b44848858c559428cc, type: 2}
+  - {fileID: 4300000, guid: 8217720db89983345b498da555061148, type: 2}
+  - {fileID: 4300000, guid: 8f697de1786aacb46aedfa6949969cfc, type: 2}
+  - {fileID: 4300000, guid: 5a6a4e811106bea4aa24142f2c87ca2b, type: 2}
+  - {fileID: 4300000, guid: 847100644a47bdf4cb587f3364fbd069, type: 2}
+  - {fileID: 4300000, guid: 96b67d3a65502f64086913ddbb9771f3, type: 2}
+  - {fileID: 4300000, guid: a65fb33736af599418f046f1a1f75a04, type: 2}
+  - {fileID: 4300000, guid: e250cecd7b9701c4da550922351cb0a3, type: 2}
+  - {fileID: 0}
+  surfaceMaterial: {fileID: 2100000, guid: 37a06229ac6914547b993fd3fe2aeefd, type: 2}
+  capMaterial: {fileID: 2100000, guid: d6d5b2c16cba1544fbd642b6f1a45935, type: 2}
+  cutPositions:
+  - -0.17083333
+  - -0.13666667
+  - -0.1025
+  - -0.06833333
+  - -0.03416667
+  - 0
+  - 0.034166656
+  - 0.06833334
+  - 0.1025
+  - 0.13666666
+  - 0.17083333
+  - 0.205

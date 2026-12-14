@@ -234,9 +234,8 @@ namespace SashimiBoy
         {
             if(controller.Run.Phase<6)return controller.NextWorkContactPoint+Vector3.up*.004f;
             var surface=controller.fillets[controller.Run.Phase-6];
-            var bounds=surface.cutCache.remainingMeshes[0].bounds;
-            float z=surface.cutCache.cutPositions[Mathf.Clamp(surface.CutCount+offset,0,11)];
-            return surface.meshFilter.transform.TransformPoint(new Vector3(bounds.center.x,bounds.max.y,z))+Vector3.up*.004f;
+            int index = Mathf.Clamp(surface.CutCount + offset, 0, 11);
+            return surface.ContactAt(index) + Vector3.up * .004f;
         }
         private void PoseBracket(Transform left,Transform right,float approach,float multiplier)
         {

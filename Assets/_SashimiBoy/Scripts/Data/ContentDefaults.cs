@@ -111,7 +111,7 @@ namespace SashimiBoy
                     order = 5,
                     fishType = FishType.Mackerel,
                     hiphopGenre = "Lo-fi HipHop / Cloud Rap",
-                    bpm = 76f,
+                    bpm = Stage05Chart.NominalBpm,
                     requiredPreviousStageId = SashimiBoyConstants.StageIds.Mullet,
                     nextStageId = SashimiBoyConstants.StageIds.Yellowtail,
                     rewardEquipment = EquipmentId.MonitoringHeadphones,

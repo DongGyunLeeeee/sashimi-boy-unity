@@ -97,6 +97,25 @@ namespace SashimiBoy
                     current.currentStageId = SashimiBoyConstants.StageIds.Sole;
             }
 
+            // A completed Day3 save may predate the playable Day4 route. Unlock
+            // access once without issuing plates, clear counts, or equipment again.
+            if (DayWorldRules.Active(current) && current.dayWorld.day == 4 && current.dayWorld.nightsSlept >= 3)
+            {
+                current.UnlockStage(SashimiBoyConstants.StageIds.Mullet);
+                if (current.currentStageId == SashimiBoyConstants.StageIds.Salmon || current.currentStageId == SashimiBoyConstants.StageIds.Rockfish ||
+                    current.currentStageId == SashimiBoyConstants.StageIds.Sole)
+                    current.currentStageId = SashimiBoyConstants.StageIds.Mullet;
+            }
+
+            // A former Day4 endpoint can predate the Mackerel unlock. Keep any
+            // later target already recorded by the Day5 clear.
+            if (DayWorldRules.Active(current) && current.dayWorld.day == 5 && current.dayWorld.nightsSlept >= 4)
+            {
+                current.UnlockStage(SashimiBoyConstants.StageIds.Mackerel);
+                if (!current.IsStageCleared(SashimiBoyConstants.StageIds.Mackerel))
+                    current.currentStageId = SashimiBoyConstants.StageIds.Mackerel;
+            }
+
             OnSaveLoaded?.Invoke(current);
         }
 
@@ -151,7 +170,9 @@ namespace SashimiBoy
 
             if (stage != null)
             {
-                current.AddPlates(stage.fishType, Mathf.Max(stage.rewardPlates, payload.rewardPlates));
+                int plates = DayWorldRules.Active(current) && stage.stageId == SashimiBoyConstants.StageIds.Mackerel
+                    ? stage.rewardPlates : Mathf.Max(stage.rewardPlates, payload.rewardPlates);
+                current.AddPlates(stage.fishType, plates);
                 if (!string.IsNullOrWhiteSpace(stage.nextStageId))
                 {
                     current.UnlockStage(stage.nextStageId);
