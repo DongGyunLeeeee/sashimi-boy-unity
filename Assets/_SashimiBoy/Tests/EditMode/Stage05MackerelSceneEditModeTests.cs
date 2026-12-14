@@ -72,7 +72,9 @@ namespace SashimiBoy.Tests
                 Assert.That(RuntimeReflection.Invoke(cache, "get_IsValid"), Is.EqualTo(true));
                 var meshes = (Mesh[])Get(cache, "remainingMeshes");
                 Assert.That(meshes.Length, Is.EqualTo(13));
-                var contacts = (Vector3[])Get(cache, "surfaceContacts");
+                Assert.That(cache.GetType().GetField("surfaceContacts"), Is.Null,
+                    "The common serialized cache format must stay compatible with Stage3.");
+                var contacts = (Vector3[])Get(parts, "surfaceContacts");
                 Assert.That(contacts.Length, Is.EqualTo(12));
                 var cuts = (float[])Get(cache, "cutPositions");
                 for (int i = 0; i < 12; i++)

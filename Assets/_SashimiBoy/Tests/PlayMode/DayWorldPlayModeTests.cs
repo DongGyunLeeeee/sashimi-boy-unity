@@ -828,7 +828,9 @@ namespace SashimiBoy.Tests
             Assert.That(Beat,Is.EqualTo("AfterWorkConversation"));Capture("stage2-visual-complete-plate");
         }
 
-        [UnityTest]
+        // The real-time song alone has a 165 s guard. Allow the failed run, retry,
+        // saves and world transitions their own time. Keep each scene's 25 s guard.
+        [UnityTest, Timeout(240000)]
         public IEnumerator Stage2_RealDsp_FailureReturnRetry_Clear_ThenDay2PurchasePracticeAndSleep()
         {
             yield return Day2Ready();var timing=Find("Stage01SalmonTimingScaffold");

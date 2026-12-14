@@ -9,6 +9,7 @@ namespace SashimiBoy
     {
         public FlounderAssemblyPart tail, guts;
         public Vector3 neckContact, tailContact, bellyContact;
+        public Vector3[] surfaceContacts = Array.Empty<Vector3>();
         public bool IsMoving => tail.IsMoving || guts.IsMoving;
         public bool BothStored => tail.IsStored && guts.IsStored;
 
@@ -16,6 +17,8 @@ namespace SashimiBoy
         {
             if (!tail || !guts || !tail.storageAnchor || !guts.storageAnchor)
                 throw new InvalidOperationException("Mackerel requires its tail, guts and discard targets.");
+            if (surfaceContacts == null || surfaceContacts.Length != Stage03FilletCutCache.ApprovedCutsPerFillet)
+                throw new InvalidOperationException("Mackerel requires twelve measured fillet contacts.");
             tail.ResetToAuthoredPose();
             guts.ResetToAuthoredPose();
         }

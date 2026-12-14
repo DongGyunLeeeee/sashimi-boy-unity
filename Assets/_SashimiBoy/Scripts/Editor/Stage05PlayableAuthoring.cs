@@ -85,11 +85,9 @@ namespace SashimiBoy.EditorTools
             var cache = BuildCache(meshes[fillet], materials[fillet], cap, CachePath, "Mackerel", MeshPath);
             // At the last beat the remaining end piece is removed entirely. Strike its midpoint
             // instead of placing the blade beyond the tapered tip.
-            cache.surfaceContacts = cache.cutPositions.Select((z, index) => SurfaceAt(meshes[fillet],
+            var contacts = cache.cutPositions.Select((z, index) => SurfaceAt(meshes[fillet],
                 index == 11 ? (cache.cutPositions[10] + z) * .5f : z)).ToArray();
-            EditorUtility.SetDirty(cache);
-            AssetDatabase.SaveAssetIfDirty(cache);
-            BuildPrefabs(meshes, materials);
+            BuildPrefabs(meshes, materials, contacts);
             Stage05WorldAuthoring.BuildAssets();
             Stage05ChartAuthoring.BuildChart();
             Bind<Stage05Chart>(ScenePath, Stage05ChartAuthoring.ChartPath, AssemblyPath, CachePath,
@@ -115,7 +113,7 @@ namespace SashimiBoy.EditorTools
             EditorUtility.SetDirty(material); AssetDatabase.SaveAssetIfDirty(material); return material;
         }
 
-        private static void BuildPrefabs(Mesh[] models, Material[] materials)
+        private static void BuildPrefabs(Mesh[] models, Material[] materials, Vector3[] contacts)
         {
             var root = new GameObject("PF_Stage05_MackerelAssembly");
             var slice = new GameObject("PF_Stage05_MackerelSlice");
@@ -123,6 +121,7 @@ namespace SashimiBoy.EditorTools
             {
                 var view = root.AddComponent<FlounderAssemblyView>();
                 var parts = root.AddComponent<Stage05MackerelParts>();
+                parts.surfaceContacts = contacts;
                 var pivot = view.bodyPivot = Child(root.transform, "BodyPivot");
                 var storage = Child(root.transform, "Storage");
                 view.detachedPartsRoot = Child(root.transform, "DetachedParts");

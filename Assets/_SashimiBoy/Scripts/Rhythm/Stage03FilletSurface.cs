@@ -18,6 +18,7 @@ namespace SashimiBoy
         public bool IsEmpty => CutCount == CutsPerFillet;
         public bool CuttingEnabled { get; private set; } = true;
         private Material[] cutMaterials;
+        private Stage05MackerelParts mackerel;
 
         private void Awake()
         {
@@ -33,6 +34,7 @@ namespace SashimiBoy
             if (meshFilter == null || meshRenderer == null || meshFilter.gameObject != meshRenderer.gameObject)
                 throw new InvalidOperationException("Bind the same fillet MeshFilter and MeshRenderer.");
             cutCache = cache;
+            mackerel = GetComponentInParent<Stage05MackerelParts>(true);
             cutMaterials = new[] { cache.surfaceMaterial, cache.capMaterial };
             ResetCuts();
         }
@@ -58,13 +60,22 @@ namespace SashimiBoy
             return true;
         }
 
+        // The authored contact array is specific to the mackerel prefab. Earlier fish
+        // retain their original cache schema and established strike line.
+        public Vector3 ContactAt(int index)
+        {
+            if (mackerel != null) return meshFilter.transform.TransformPoint(mackerel.surfaceContacts[index]);
+            Bounds bounds = cutCache.remainingMeshes[0].bounds;
+            return meshFilter.transform.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, cutCache.cutPositions[index]));
+        }
+
         public Vector3 NextCutPosition
         {
             get
             {
                 if (cutCache == null || meshFilter == null) return transform.position;
                 int index = Mathf.Clamp(CutCount, 0, CutsPerFillet - 1);
-                return meshFilter.transform.TransformPoint(cutCache.ContactAt(index));
+                return ContactAt(index);
             }
         }
 

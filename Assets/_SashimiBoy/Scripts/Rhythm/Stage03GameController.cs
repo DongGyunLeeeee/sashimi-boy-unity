@@ -292,7 +292,7 @@ namespace SashimiBoy
             {
                 var surface=fillets[phase-6];
                 int index=Mathf.Clamp(ordinal*12/Mathf.Max(12,Run.RequiredHits),0,11);
-                return surface.meshFilter.transform.TransformPoint(surface.cutCache.ContactAt(index));
+                return surface.ContactAt(index);
             }
             float progress=Mathf.Clamp01(ordinal/(float)Mathf.Max(1,Run.RequiredHits-1));
             if (IsMackerel && phase <= 1)
