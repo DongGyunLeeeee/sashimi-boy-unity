@@ -115,7 +115,9 @@ namespace SashimiBoy
             if (line.actionId == "motorcycle_stop" && motorcycle != null) StartCoroutine(StopMotorcycle());
             else if (line.actionId == "kevin_flinch") StartCoroutine(Flinch());
             else if (line.actionId == "handshake") StartCoroutine(HandshakeBeat(line.text));
-            else if (line.actionId == "kevin_quiet" || line.actionId == "motorcycle_depart")
+            else if (line.actionId == "kevin_quiet" || line.actionId == "motorcycle_depart" ||
+                line.actionId == "jaehoon_enters" || line.actionId == "jaehoon_suit" ||
+                line.actionId == "jaehoon_eye_contact" || line.actionId == "jaehoon_menu")
                 DayWorldFlow.Instance?.Notice(line.text);
         }
         private IEnumerator HandshakeBeat(string caption)

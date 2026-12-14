@@ -82,7 +82,7 @@ namespace SashimiBoy.Tests
 
         [TestCase(-1)]
         [TestCase(0)]
-        [TestCase(5)]
+        [TestCase(6)]
         [TestCase(int.MaxValue)]
         public void UnsupportedDays_DoNotAssignFutureOrLegacyEncounters(int day)
         {

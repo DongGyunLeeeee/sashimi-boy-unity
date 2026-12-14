@@ -9,7 +9,14 @@ namespace SashimiBoy
         static DialogueLine Act(string id, string source, int page) => new DialogueLine { kind=DialogueLineKind.Action, actionId=id, text=source, sourcePage=page, autoAdvanceDelay=1.1f };
         public static DialogueLine[] LinesForNpc(int storyDay, DayWorldBeat storyBeat, string npcId)
         {
-            if (storyDay < 1 || storyDay > 4) return System.Array.Empty<DialogueLine>();
+            if (storyDay < 1 || storyDay > 5) return System.Array.Empty<DialogueLine>();
+            if (storyDay == 5)
+                return Lines((storyBeat, npcId) switch
+                {
+                    (DayWorldBeat.Work, "jaehoon") => "jaehoon_day5",
+                    (DayWorldBeat.AfterWorkConversation, "junseok") => "junseok_day5",
+                    _ => null
+                });
             if (storyDay < 4)
                 return Lines(storyDay == 3 && npcId == "cheolsu" ? "cheolsu_day3" : npcId);
 
@@ -74,6 +81,8 @@ namespace SashimiBoy
                 case "seongho_day4": return SeonghoDayFour();
                 case "minjae_day4": return MinjaeDayFour();
                 case "misuk_day4": return MisukDayFour();
+                case "jaehoon_day5": return JaehoonDayFive();
+                case "junseok_day5": return JunseokDayFive();
                 default: return new DialogueLine[0];
             }
         }

@@ -64,9 +64,11 @@ namespace SashimiBoy.Tests
             Assert.That(Rule("Sleep", save), Is.EqualTo(false));
             Assert.That(Rule("Practice", save, Midi), Is.EqualTo(true));
             Assert.That(Rule("Sleep", save), Is.EqualTo(true));
-            Assert.That(Get(progress, "day"), Is.EqualTo(4));
-            Assert.That(Get(progress, "beat").ToString(), Is.EqualTo("Complete"));
+            Assert.That(Get(progress, "day"), Is.EqualTo(5));
+            Assert.That(Get(progress, "beat").ToString(), Is.EqualTo("Wake"));
             Assert.That(Get(progress, "pendingStageClear"), Is.EqualTo(4));
+            Assert.That(Rule("ContinueAfterStageClear", save), Is.EqualTo(true));
+            Assert.That(Rule("RequiredNpc", save), Is.EqualTo("jaehoon"));
             string once = JsonUtility.ToJson(save);
             Assert.That(Rule("ContinueAfterStageClear", save), Is.EqualTo(false));
             Assert.That(Rule("Sleep", save), Is.EqualTo(false));
@@ -113,6 +115,12 @@ namespace SashimiBoy.Tests
             string json = JsonUtility.ToJson(save);
             var restored = JsonUtility.FromJson(json, save.GetType());
             RuntimeReflection.Invoke(Get(restored, "dayWorld"), "Normalize");
+            if (beat == "Complete")
+            {
+                Set(progress, "day", 5);
+                Set(progress, "beat", Beat("Wake"));
+                json = JsonUtility.ToJson(save);
+            }
             Assert.That(JsonUtility.ToJson(restored), Is.EqualTo(json));
         }
 

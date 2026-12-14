@@ -46,7 +46,7 @@ namespace SashimiBoy
             ApplyMesh();
         }
 
-        // The caller supplies the per-fillet ordinal (0..5). Repeating the same
+        // The caller supplies the per-fillet ordinal (0..11). Repeating the same
         // resolved note cannot remove a second piece. No object is spawned here.
         public bool TryCut(int expectedCutCount)
         {
@@ -63,9 +63,8 @@ namespace SashimiBoy
             get
             {
                 if (cutCache == null || meshFilter == null) return transform.position;
-                float z = cutCache.cutPositions[Mathf.Clamp(CutCount, 0, CutsPerFillet - 1)];
-                Bounds bounds = cutCache.remainingMeshes[0].bounds;
-                return meshFilter.transform.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, z));
+                int index = Mathf.Clamp(CutCount, 0, CutsPerFillet - 1);
+                return meshFilter.transform.TransformPoint(cutCache.ContactAt(index));
             }
         }
 

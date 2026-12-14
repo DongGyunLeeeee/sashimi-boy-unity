@@ -74,3 +74,6 @@ Assets/_SashimiBoy/Art/Generated/Stage04Mullet/Inputs/*.obj filter=lfs diff=lfs 
 # Keep Unity's canonical empty metadata fields for these two new assets.
 Assets/_SashimiBoy/Art/Resources/Stage04WorldAssets.asset.meta whitespace=-blank-at-eol
 Assets/_SashimiBoy/Data/Generated/Stage04PlayableChart.asset.meta whitespace=-blank-at-eol
+
+# Stage5 UV-preserving geometry inputs.
+Assets/_SashimiBoy/Art/Generated/Stage05Mackerel/Inputs/*.obj filter=lfs diff=lfs merge=lfs -text

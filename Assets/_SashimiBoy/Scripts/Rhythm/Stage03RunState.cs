@@ -19,16 +19,20 @@ namespace SashimiBoy
         public int NoteCount=>Completed?0:opportunities[Phase];
         public int RequiredHits=>Completed?0:(int)Math.Ceiling(NoteCount*.7d);
         public bool PhaseSatisfied=>!Completed&&Hits>=RequiredHits;
-        public void Configure(int[] counts)
+        public int TurnPhase { get; private set; } = 3;
+        public void Configure(int[] counts) => ConfigureSections(counts, 3);
+        public void ConfigureMackerel(int[] counts) => ConfigureSections(counts, Stage05Chart.MackerelTurnPhase);
+
+        private void ConfigureSections(int[] counts, int turnPhase)
         {
             if(counts==null||counts.Length!=PhaseCount||Array.Exists(counts,n=>n<1)||
-               counts[3]!=1||Math.Ceiling(counts[6]*.7d)<12||Math.Ceiling(counts[7]*.7d)<12)
+               counts[turnPhase]!=1||Math.Ceiling(counts[6]*.7d)<12||Math.Ceiling(counts[7]*.7d)<12)
                 throw new ArgumentException("Eight complete rhythm sections, one turnover and two twelve-slice quotas are required.");
-            opportunities=(int[])counts.Clone();Reset();
+            TurnPhase=turnPhase; opportunities=(int[])counts.Clone();Reset();
         }
         public bool TryHit()
         {
-            if(Failed||Completed||ResolvedNotes>=NoteCount||(Phase>=4&&!Turned))return false;
+            if(Failed||Completed||ResolvedNotes>=NoteCount||(Phase>TurnPhase&&!Turned))return false;
             Hits++;ResolvedNotes++;
             if(Phase>=FirstSlicePhase)
                 Slices[Phase-FirstSlicePhase]=Math.Min(SlicesPerFillet,Hits*SlicesPerFillet/RequiredHits);
@@ -42,7 +46,7 @@ namespace SashimiBoy
         public bool TryAdvance()
         {
             if(Failed||Completed||ResolvedNotes!=NoteCount||!PhaseSatisfied)return false;
-            if(Phase==3)Turned=true;
+            if(Phase==TurnPhase)Turned=true;
             if(Phase==7&&TotalSlices!=24)return false;
             Phase++;Hits=ResolvedNotes=0;return true;
         }

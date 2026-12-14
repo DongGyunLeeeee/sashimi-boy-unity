@@ -120,7 +120,7 @@ namespace SashimiBoy.Tests
             int remaining = 40;
             while ((bool)Call(runner, "get_IsRunning") && remaining-- > 0) { Call(runner, "Advance"); yield return null; }
             Assert.That(remaining, Is.GreaterThan(0)); yield return new WaitForSecondsRealtime(.35f);
-            Assert.That(((IList)Get(Progress, "completedDialogues")).Contains("4:" + id), Is.True);
+            Assert.That(((IList)Get(Progress, "completedDialogues")).Contains(Get(Progress, "day") + ":" + id), Is.True);
             Assert.That(npc.gameObject.activeInHierarchy, Is.False);
             Assert.That(Call(flow, "get_Busy"), Is.EqualTo(false));
         }
@@ -133,7 +133,7 @@ namespace SashimiBoy.Tests
         }
 
         [UnityTest]
-        public IEnumerator NormalContinue_Day4ActualActors_SingleReceipt_MidiPracticeAndStage5Boundary()
+        public IEnumerator NormalContinue_Day4ActualActors_SingleReceipt_MidiPracticeAndStage5Morning()
         {
             Assert.That(Get(Progress, "day"), Is.EqualTo(4)); Assert.That(Beat, Is.EqualTo("Wake"));
             Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(3));
@@ -190,15 +190,104 @@ namespace SashimiBoy.Tests
             Assert.That(((GameObject)Get(station, "equipmentVisual")).activeSelf, Is.True);
             Assert.That(station.transform.Find("PluginWorkstation/MidiKeyboardController").GetComponentsInChildren<Renderer>().Length, Is.GreaterThan(0));
             RoundTrip(); Call(Find("DayWorldSceneDirector"), "UseBed", Actor); yield return new WaitForSecondsRealtime(1.5f);
-            Assert.That(Beat, Is.EqualTo("Complete")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(4));
+            Assert.That(Beat, Is.EqualTo("Wake")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(4));
             screen = Find("DayWorldStageClearScreen");
-            Assert.That(((Button)Get(screen, "continueButton")).interactable, Is.False);
-            Assert.That(((Button)Get(screen, "continueButton")).GetComponentInChildren<Text>().text, Is.EqualTo("다음 스테이지 준비 중"));
+            Assert.That(((Button)Get(screen, "continueButton")).interactable, Is.True);
+            Assert.That(((Button)Get(screen, "continueButton")).GetComponentInChildren<Text>().text, Is.EqualTo("이어서 하기"));
             RoundTrip(); ((Button)Get(screen, "saveAndExitButton")).onClick.Invoke(); yield return WaitScene("Bootstrap");
             Call(manager, "LoadOrCreate"); ((Button)Get(Find("DayWorldSceneDirector"), "continueButton")).onClick.Invoke(); yield return WaitScene("KevinHome");
-            Assert.That(Beat, Is.EqualTo("Complete")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(4));
+            Assert.That(Beat, Is.EqualTo("Wake")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(4));
             Assert.That(All("HomeEquipmentStation").Count(value => Get(value, "equipmentId").ToString() == "MidiKeyboard"), Is.EqualTo(1));
             Assert.That(Rule("CanStart", Current, "STAGE_05_MACKEREL"), Is.EqualTo(false));
+            ((Button)Get(Find("DayWorldStageClearScreen"), "continueButton")).onClick.Invoke(); yield return WaitScene("KevinHome");
+            Assert.That(Get(Progress, "day"), Is.EqualTo(5)); Assert.That(Beat, Is.EqualTo("Work"));
+            Assert.That(Rule("RequiredNpc", Current), Is.EqualTo("jaehoon")); RoundTrip();
+        }
+
+        [UnityTest]
+        public IEnumerator Day5_FormerDay4Save_ResumeAtShop_TwoActors_ExactlyOneExchange_Stage6Pending()
+        {
+            // Start at the old serialized endpoint, without a pre-existing Mackerel unlock.
+            const string stage = "STAGE_05_MACKEREL";
+            var fish = EnumValue("FishType", "Mackerel");
+            Set(Progress, "beat", EnumValue("DayWorldBeat", "Complete")); Set(Progress, "pendingStageClear", 4);
+            Set(Progress, "nightsSlept", 4); Call(Current, "MarkStageCleared", "STAGE_04_MULLET");
+            ((IList)Get(Current, "ownedEquipmentIds")).Add("MidiKeyboard");
+            ((IList)Get(Progress, "placedEquipment")).Add("MidiKeyboard");
+            ((IList)Get(Progress, "practicedDays")).Add(4);
+            foreach (string npc in new[] { "seongho", "minjae", "misuk" })
+                ((IList)Get(Progress, "completedDialogues")).Add("4:" + npc);
+            Call(manager, "Save"); Call(manager, "LoadOrCreate"); Call(manager, "RaiseChanged");
+            Assert.That(Get(Current, "currentStageId"), Is.EqualTo(stage));
+            Assert.That(Call(Current, "IsStageUnlocked", stage), Is.EqualTo(true));
+            Assert.That(Call(Current, "GetPlates", fish), Is.Zero);
+            ((Button)Get(Find("DayWorldSceneDirector"), "continueButton")).onClick.Invoke(); yield return WaitScene("KevinHome");
+            Assert.That(((Text)Get(Find("DayWorldStageClearScreen"), "title")).text, Is.EqualTo("4스테이지 클리어"));
+            ((Button)Get(Find("DayWorldStageClearScreen"), "continueButton")).onClick.Invoke(); yield return WaitScene("KevinHome");
+            Assert.That(((Text)Get(Find("DayWorldSceneDirector"), "dayText")).text, Is.EqualTo("다섯째 날"));
+            Assert.That(Beat, Is.EqualTo("Work")); RoundTrip();
+            yield return Door("Street");
+            Assert.That(All("DayWorldNpc").Any(npc => npc.gameObject.activeInHierarchy), Is.False);
+            yield return Door("FishShopDialogue");
+            Assert.That(Rule("CanStart", Current, stage), Is.EqualTo(false));
+            yield return Talk("jaehoon", 12, true); RoundTrip();
+            Assert.That(Rule("CanStart", Current, stage), Is.EqualTo(true));
+            Call(Find("StageStarterInteractable"), "Interact", Actor); yield return WaitScene("Stage05_Mackerel");
+            Assert.That(Find("DayWorldStageBridge"), Is.Null);
+            Assert.That(Get(Progress, "checkpointScene"), Is.EqualTo("FishShopDialogue"));
+            Assert.That(Get(Progress, "checkpointSpawn"), Is.EqualTo("StageReturn"));
+            Call(flow, "ReturnToTitle"); yield return WaitScene("Bootstrap"); Call(manager, "LoadOrCreate");
+            Call(flow, "ContinueGame"); yield return WaitScene("FishShopDialogue");
+            Assert.That(All("DayWorldNpc").Any(npc => npc.gameObject.activeInHierarchy), Is.False);
+            Assert.That(Call(Current, "GetPlates", fish), Is.Zero);
+            Call(Find("StageStarterInteractable"), "Interact", Actor); yield return WaitScene("Stage05_Mackerel");
+
+            // Exercise the real scene/receipt gate with an inflated duplicate payload.
+            var payload = Activator.CreateInstance(RuntimeReflection.RuntimeType("SashimiBoy.StageClearPayload"));
+            Set(payload, "stageId", stage); Set(payload, "nextStageId", "STAGE_06_YELLOWTAIL");
+            Set(payload, "fishType", fish); Set(payload, "rewardPlates", 2);
+            var gameFlow = Find("GameFlowManager");
+            Call(gameFlow, "CompleteStage", payload); Call(gameFlow, "CompleteStage", payload);
+            Assert.That(Beat, Is.EqualTo("AfterWorkConversation")); Assert.That(Call(Current, "GetPlates", fish), Is.EqualTo(1));
+            RoundTrip();
+            Call(Find("Stage03GameController"), "ReturnToShop"); yield return WaitScene("FishShopDialogue");
+            Assert.That(Rule("CanVisitEquipmentShop", Current), Is.EqualTo(false));
+            yield return Talk("junseok", 9, true);
+            Assert.That(Beat, Is.EqualTo("Purchase")); RoundTrip();
+            yield return Door("Street");
+            Assert.That(All("DayWorldNpc").Any(npc => npc.gameObject.activeInHierarchy), Is.False);
+            yield return Door("EquipmentShop");
+            var director = Find("DayWorldSceneDirector"); Call(director, "OpenShop"); yield return null;
+            var shop = Find("EquipmentShopController"); Call(shop, "BuyRecommended");
+            Assert.That(Beat, Is.EqualTo("Placement")); Assert.That(Call(Current, "GetPlates", fish), Is.Zero);
+            string once = JsonUtility.ToJson(Current); Call(shop, "BuyRecommended");
+            Assert.That(JsonUtility.ToJson(Current), Is.EqualTo(once));
+            Call(director, "CloseShop"); yield return new WaitForSecondsRealtime(.35f);
+            RoundTrip(); yield return Door("Street"); yield return Door("KevinHome");
+            var stations = All("HomeEquipmentStation");
+            Assert.That(stations.Length, Is.EqualTo(5));
+            var midi = stations.Single(item => Get(item, "equipmentId").ToString() == "MidiKeyboard");
+            Assert.That(((GameObject)Get(midi, "equipmentVisual")).activeInHierarchy, Is.True);
+            var station = stations.Single(item => Get(item, "equipmentId").ToString() == "MonitoringHeadphones");
+            Assert.That(((GameObject)Get(station, "equipmentVisual")).activeSelf, Is.False);
+            yield return Aim(station); Call(station, "Interact", Actor);
+            Assert.That(Beat, Is.EqualTo("Practice")); RoundTrip();
+            Assert.That(((GameObject)Get(station, "equipmentVisual")).activeInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(.35f);
+            Call(station, "Interact", Actor); yield return new WaitForSecondsRealtime(4.8f);
+            Assert.That(Beat, Is.EqualTo("Sleep")); RoundTrip();
+            Call(Find("DayWorldSceneDirector"), "UseBed", Actor); yield return new WaitForSecondsRealtime(1.5f);
+            Assert.That(Beat, Is.EqualTo("Complete")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(5));
+            var screen = Find("DayWorldStageClearScreen"); var next = (Button)Get(screen, "continueButton");
+            Assert.That(next.interactable, Is.False);
+            Assert.That(next.GetComponentInChildren<Text>().text, Is.EqualTo("다음 스테이지 준비 중"));
+            RoundTrip();
+            ((Button)Get(screen, "saveAndExitButton")).onClick.Invoke(); yield return WaitScene("Bootstrap");
+            Call(manager, "LoadOrCreate"); Call(flow, "ContinueGame"); yield return WaitScene("KevinHome");
+            Assert.That(Beat, Is.EqualTo("Complete")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(5));
+            Assert.That(Rule("ContinueAfterStageClear", Current), Is.EqualTo(false));
+            Assert.That(Call(Current, "GetPlates", fish), Is.Zero);
+            Assert.That(((IList)Get(Current, "ownedEquipmentIds")).Cast<string>().Count(id => id == "MonitoringHeadphones"), Is.EqualTo(1));
         }
 
         [UnityTest]

@@ -14,6 +14,16 @@ namespace SashimiBoy
         public Material surfaceMaterial;
         public Material capMaterial;
         public float[] cutPositions = Array.Empty<float>();
+        // Optional measured contacts. Legacy stages retain their bounds-based strike line.
+        public Vector3[] surfaceContacts = Array.Empty<Vector3>();
+
+        public Vector3 ContactAt(int index)
+        {
+            if (surfaceContacts != null && surfaceContacts.Length == ApprovedCutsPerFillet)
+                return surfaceContacts[index];
+            Bounds bounds = remainingMeshes[0].bounds;
+            return new Vector3(bounds.center.x, bounds.max.y, cutPositions[index]);
+        }
 
         public bool IsValid
         {

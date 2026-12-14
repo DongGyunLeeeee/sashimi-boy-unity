@@ -1,0 +1,352 @@
+{
+  "issue": 94,
+  "driveFolder": "https://drive.google.com/drive/folders/1g2_nmJkCL-rOY0AkbGqY80W4Br8OMocX",
+  "derivation": "Python >=3.11, NumPy. Run python -B Tools/Development/derive-stage05-mackerel-meshes.py SourceOriginals NewOutputDirectory. Organize each original FBX and its supplied JPEG in SourceOriginals/<Role>/. Filenames and SHA-256 values below are exact, including case.",
+  "coordinateContract": "Bounds centered on local origin. Signed, one-based axes encode proper rotations from each FBX. The head points to +Z. Side +Y faces up on the board. Separated fillets present the measured pink flesh on +Y. Source mesh lengths are normalized independently. Working lengths in metres are fitted to the 0.70 m whole and two end cuts. The two fillets and frame use positive vertical thickness factors to fit the 0.09455 m trunk. Mesh surface normals are recomputed after fitting.",
+  "geometry": "Grid clustering with cancellation of coincident opposite faces. Each retained triangle has its three original corner UVs, serialized to seven decimal places. The edge counts refer to welded positions before UV splits. No boundary edges. Some shared edges have more than two faces. These are render inputs, not collision meshes.",
+  "textureContract": "Use each original diffuse by role. Bone has only a normal map in its Drive folder. It must be imported as a normal map, never a diffuse.",
+  "derivedMeshes": {
+    "Whole": {
+      "obj": "Whole.obj",
+      "sha256": "7e80109d160d34d3263cc2b971d264353189b81e8c3e29ebd5bc1c6fef5e164f",
+      "bytes": 3795015,
+      "sourceTriangles": 4748338,
+      "vertices": 12805,
+      "triangles": 29214,
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 130,
+      "boundsMetres": [
+        {
+          "min": -0.0690832,
+          "max": 0.0690832
+        },
+        {
+          "min": -0.0739346,
+          "max": 0.0739346
+        },
+        {
+          "min": -0.35,
+          "max": 0.35
+        }
+      ],
+      "uvCornerReferences": 87642,
+      "openEdges": 0,
+      "nonManifoldEdges": 2686,
+      "texture": "mackerel_fish_3d_model_basecolor.jpg",
+      "textureSha256": "4960f32de63f72b49923a64962174f506cadd05ee0af28b3c17d85c4ffdcdbce",
+      "textureDriveId": "1XekR9ffYb4tWOn4U4dd3DWKHpxpTSaaO",
+      "source": "tripo_convert_fa565ae0-3a68-4a73-af11-d1dd58ff8764.fbx",
+      "sourceSha256": "0394cf021d109ab9ad0cf85fa834696cd54d514ebd2865d10847c1d658ac8617",
+      "sourceDriveId": "1_D4KoOg-uO8ylU6Kf108ZzpvOcX25tLl"
+    },
+    "Head": {
+      "obj": "Head.obj",
+      "sha256": "083b50cf897035d803090a810a8f15e611ab73167b8c345f7fc080bb78a2de28",
+      "bytes": 2948912,
+      "sourceTriangles": 4852092,
+      "vertices": 10931,
+      "triangles": 22101,
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 68,
+      "boundsMetres": [
+        {
+          "min": -0.0557554,
+          "max": 0.0557554
+        },
+        {
+          "min": -0.0467817,
+          "max": 0.0467817
+        },
+        {
+          "min": -0.085,
+          "max": 0.085
+        }
+      ],
+      "uvCornerReferences": 66303,
+      "openEdges": 0,
+      "nonManifoldEdges": 235,
+      "texture": "mackerel_fish_head_3d_model_basecolor.jpg",
+      "textureSha256": "ad768fd0c8dfb43ced89805873e73ae2ea9a3c4a458d7ffea4ef4ada96a9ef23",
+      "textureDriveId": "1qm8eRdSyh5d_GzVvDP4iNsD_RV_TR4l6",
+      "source": "tripo_convert_4ce39d14-9574-4045-b614-55e6378a444c.fbx",
+      "sourceSha256": "853ce3354aa9c06615442b9a20213987f68bbb0889b8b5e5de49d77f24dbac6f",
+      "sourceDriveId": "1OUypeOLvqLPQUcrFr-Aj1It0nhDBn2DO"
+    },
+    "Headless": {
+      "obj": "Headless.obj",
+      "sha256": "78ae51cbdb75e5e30710dc627da6bae4fbbdae5cbd6094a9970c77606f59c83f",
+      "bytes": 2253272,
+      "sourceTriangles": 4916558,
+      "vertices": 8378,
+      "triangles": 17214,
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 108,
+      "boundsMetres": [
+        {
+          "min": -0.063557,
+          "max": 0.063557
+        },
+        {
+          "min": -0.0622971,
+          "max": 0.0622971
+        },
+        {
+          "min": -0.265,
+          "max": 0.265
+        }
+      ],
+      "uvCornerReferences": 51642,
+      "openEdges": 0,
+      "nonManifoldEdges": 415,
+      "source": "tripo_convert_b2290c84-0a7d-481b-9fe6-02f3cfd8f554.fbx",
+      "sourceSha256": "5db2538acd54c99bb1a44f8d8a2009505946c5561599821dde9df7782a952688",
+      "sourceDriveId": "1KeaQz6-gxmaZfjOW_sKqN-9oC_2RLwI9",
+      "texture": "mackerel_fish_3d_model_basecolor.jpg",
+      "textureSha256": "facf94f05567db7cc7e75ffac5749dabd307199124d3c78775ce71e25262dff4",
+      "textureDriveId": "1yJ-Ip5YFmk6vc0lqUQc3H7XIaNU0cUHj"
+    },
+    "Tail": {
+      "obj": "Tail.obj",
+      "sha256": "ec89f08d359977fb498d6285922fc90220bd64095147b7fb7b44ab6fb4007d58",
+      "bytes": 873237,
+      "sourceTriangles": 4931858,
+      "vertices": 3254,
+      "triangles": 6768,
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 62,
+      "boundsMetres": [
+        {
+          "min": -0.0392337,
+          "max": 0.0392337
+        },
+        {
+          "min": -0.0150028,
+          "max": 0.0150028
+        },
+        {
+          "min": -0.06,
+          "max": 0.06
+        }
+      ],
+      "uvCornerReferences": 20304,
+      "openEdges": 0,
+      "nonManifoldEdges": 246,
+      "source": "tripo_convert_e33b3238-7e6b-4d37-bc0b-7fb5bf6a9453.fbx",
+      "sourceSha256": "0de431932063ef7c0a62e52769960513f3dcda77834aa614c23ecc3cadeafe20",
+      "sourceDriveId": "13GRkBamduUeI5YWVhQ8gx5qJuetzINE6",
+      "texture": "fish_tail_3d_model_basecolor.jpg",
+      "textureSha256": "1a3df4f8fafd46f5f6bf158758b191ac48ea2663d9900b15497fd2d3531997fe",
+      "textureDriveId": "12WTrt53gWBqok_lKN34S1ShBMxiAv51g"
+    },
+    "WithoutTail": {
+      "obj": "WithoutTail.obj",
+      "sha256": "38b1feedcdf48c6b3f3ba0fcc07162a834b029775681c62b90ea847d4cf3b17c",
+      "bytes": 2633355,
+      "sourceTriangles": 4775326,
+      "vertices": 9945,
+      "triangles": 19934,
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 105,
+      "boundsMetres": [
+        {
+          "min": -0.0609837,
+          "max": 0.0609837
+        },
+        {
+          "min": -0.0472773,
+          "max": 0.0472773
+        },
+        {
+          "min": -0.205,
+          "max": 0.205
+        }
+      ],
+      "uvCornerReferences": 59802,
+      "openEdges": 0,
+      "nonManifoldEdges": 41,
+      "texture": "mackerel_fish_3d_model_basecolor.jpg",
+      "textureSha256": "d9b3f5c96cb9730f30ff3bbf5ea7f0eb702d76f1a1638434e1d5ea2df6c80295",
+      "textureDriveId": "1lp58E6OK_h4eUinD1j3glPDTOM1mW_F9",
+      "source": "tripo_convert_c9f5990d-4a50-4501-a3de-bb0762dd5b70.fbx",
+      "sourceSha256": "520d7bfce0d32dc61d8f8d7a651d65ce8fdda7c532af495883ea0e5a24a75178",
+      "sourceDriveId": "1dnPLgNJba1fdrpc85q1OfR2f61lX41rk"
+    },
+    "Guts": {
+      "obj": "Guts.obj",
+      "sha256": "0494083dbd2ddc9a726a58f6352bacd0d28cd9d41d57c7883e2405af4976c90d",
+      "bytes": 1165995,
+      "sourceTriangles": 4759108,
+      "vertices": 4347,
+      "triangles": 8889,
+      "axes": [
+        1,
+        2,
+        3
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 42,
+      "boundsMetres": [
+        {
+          "min": -0.0438322,
+          "max": 0.0438322
+        },
+        {
+          "min": -0.0173161,
+          "max": 0.0173161
+        },
+        {
+          "min": -0.045,
+          "max": 0.045
+        }
+      ],
+      "uvCornerReferences": 26667,
+      "openEdges": 0,
+      "nonManifoldEdges": 192,
+      "texture": "animal_organ_3d_model_basecolor.jpg",
+      "textureSha256": "a1710d8baa8d792a14198c8481438614be87ba808629f406e9fe22740ddd35aa",
+      "textureDriveId": "13wsZXa0iieZu_gRS2ifrWXpaaHRwfVdM",
+      "source": "tripo_convert_b7e1d104-03fe-4e42-808c-3e3a1d28a45f.fbx",
+      "sourceSha256": "0c8add240d4a84789ea0da382d29e3c5d76060370964cdacd9a13a8b4d7fb73c",
+      "sourceDriveId": "1dpa0wJpguol8vSZzT3yK1E4YsI2B79Wi"
+    },
+    "Fillet": {
+      "obj": "Fillet.obj",
+      "sha256": "55324a7579649e31f449cf3767a1f550e8edb08caf530b4377f6e52fcd32cf10",
+      "bytes": 3397057,
+      "sourceTriangles": 4991364,
+      "vertices": 12514,
+      "triangles": 25468,
+      "axes": [
+        -3,
+        -2,
+        -1
+      ],
+      "thicknessFit": 0.42,
+      "voxelResolution": 112,
+      "boundsMetres": [
+        {
+          "min": -0.0646645,
+          "max": 0.0646645
+        },
+        {
+          "min": -0.0195057,
+          "max": 0.0195057
+        },
+        {
+          "min": -0.205,
+          "max": 0.205
+        }
+      ],
+      "uvCornerReferences": 76404,
+      "openEdges": 0,
+      "nonManifoldEdges": 402,
+      "texture": "raw_fish_fillet_3d_model_basecolor.jpg",
+      "textureSha256": "47f75af83fa15362916282cab30a7efb6ddbfe35c96164e9d76db0d7144b715c",
+      "textureDriveId": "1v5bU-YvvwkwddQib_xl7Wk900gZ8mF_w",
+      "source": "tripo_convert_0c45c8ba-0fc0-4183-b2e2-7860cf71f6fc.fbx",
+      "sourceSha256": "2628403c0b0716568a8f98eda9b8a4edc62b582780aa2f311f34cbeb1aedc635",
+      "sourceDriveId": "1VFbwEw_nns6CoelGdyrRSbZWt6AoK3BN"
+    },
+    "Bone": {
+      "obj": "Bone.obj",
+      "sha256": "a137b325269e517b596dcb330b12ad118776df64192cd9482adc5e7b9e04e18d",
+      "bytes": 1740712,
+      "sourceTriangles": 4965526,
+      "vertices": 6487,
+      "triangles": 13286,
+      "axes": [
+        2,
+        3,
+        1
+      ],
+      "thicknessFit": 0.25,
+      "voxelResolution": 112,
+      "boundsMetres": [
+        {
+          "min": -0.0639459,
+          "max": 0.0639459
+        },
+        {
+          "min": -0.0079687,
+          "max": 0.0079687
+        },
+        {
+          "min": -0.205,
+          "max": 0.205
+        }
+      ],
+      "uvCornerReferences": 39858,
+      "openEdges": 0,
+      "nonManifoldEdges": 336,
+      "source": "tripo_convert_221e8d4b-a5cb-4c41-ae66-9f7dcb93ab13.fbx",
+      "sourceSha256": "250d5a3de7840e1cb844a740cd7f202f3ba1ef4172c92883b09898730ea6925e",
+      "sourceDriveId": "1qR7NmLkRfYffRzIpZkGFW5TvdQrxNh5m",
+      "texture": "ea2555da-f9ac-4ba7-86e7-12e29d36ddfe_normal.jpg",
+      "textureSha256": "ae560a273e0a7c293a29fb353a083c6015bcc1999a15da7a0f67fed9ccc8ddd0",
+      "textureDriveId": "1vSDnFOPYCWLJnKFB9UaPgXhwRWlFtt7a"
+    },
+    "Slice": {
+      "obj": "Slice.obj",
+      "sha256": "491bf25a9475b5be703f35c05a1af827dca8922339ff4c2e5b3a757009013935",
+      "bytes": 580594,
+      "sourceTriangles": 4808408,
+      "vertices": 2214,
+      "triangles": 4548,
+      "axes": [
+        1,
+        2,
+        3
+      ],
+      "thicknessFit": 1.0,
+      "voxelResolution": 44,
+      "boundsMetres": [
+        {
+          "min": -0.0121026,
+          "max": 0.0121026
+        },
+        {
+          "min": -0.0078352,
+          "max": 0.0078352
+        },
+        {
+          "min": -0.0325,
+          "max": 0.0325
+        }
+      ],
+      "uvCornerReferences": 13644,
+      "openEdges": 0,
+      "nonManifoldEdges": 125,
+      "texture": "raw_fish_fillet_3d_model_basecolor.jpg",
+      "textureSha256": "b42a84bc4144b28479f4aab6e71f7c59762c4d32b87a07b690711cd4f407e6ca",
+      "textureDriveId": "1hMhJHx4hioQr-uc2mcs6GQcl8n-39BLl",
+      "source": "tripo_convert_101e7ccd-be1e-4f20-b04b-8883d6940410.fbx",
+      "sourceSha256": "b6ededea458dde6bfb20904c7424d77d16d48c022cf3b26dd69ea789e390a8dd",
+      "sourceDriveId": "1wSB6xiKDNKALwPakW5-F6NtU-ksXg6IC"
+    }
+  }
+}
