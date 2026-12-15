@@ -68,7 +68,7 @@ namespace SashimiBoy.Tests
         [Test]
         public void StageFour_RejectsEveryOtherBeatOrNpcCombination()
         {
-            string[] npcs = { "seongho", "minjae", "misuk", "cheolsu", "junseok", "jaehoon", "seongho_day4", "unknown", string.Empty, null };
+            string[] npcs = { "seongho", "minjae", "misuk", "cheolsu", "junseok", "jaehoon", "seojin", "seongho_day4", "unknown", string.Empty, null };
             foreach (string beat in Enum.GetNames(RuntimeReflection.RuntimeType("SashimiBoy.DayWorldBeat")))
                 foreach (string npc in npcs)
                 {
@@ -82,12 +82,14 @@ namespace SashimiBoy.Tests
 
         [TestCase(-1)]
         [TestCase(0)]
-        [TestCase(6)]
+        // The playable sequence currently ends at Day7. Day8 is the first
+        // future day and must not expose even the new counter conversations.
+        [TestCase(8)]
         [TestCase(int.MaxValue)]
         public void UnsupportedDays_DoNotAssignFutureOrLegacyEncounters(int day)
         {
-            foreach (string beat in new[] { "MorningConversation", "Work", "AfterWorkConversation", "EveningConversation" })
-                foreach (string npc in new[] { "misuk", "seongho", "minjae", "cheolsu", "junseok", "jaehoon" })
+            foreach (string beat in Enum.GetNames(RuntimeReflection.RuntimeType("SashimiBoy.DayWorldBeat")))
+                foreach (string npc in new[] { "misuk", "seongho", "minjae", "cheolsu", "junseok", "jaehoon", "seojin" })
                     Assert.That(Route(day, beat, npc), Is.Empty, day + "/" + beat + "/" + npc);
         }
 
