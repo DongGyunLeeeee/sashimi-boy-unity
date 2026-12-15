@@ -17,9 +17,9 @@ MonoBehaviour:
   order: 7
   fishType: 6
   hiphopGenre: High-tempo Boom bap / New York BoomBap
-  bpm: 116
+  bpm: 107.95
   defaultDifficulty: 1
-  sceneName: FishStageTemplate
+  sceneName: Stage07_RoughscaleSole
   requiredPreviousStageId: STAGE_06_YELLOWTAIL
   nextStageId: STAGE_08_CONVICT_GROUPER
   rewardEquipment: 6

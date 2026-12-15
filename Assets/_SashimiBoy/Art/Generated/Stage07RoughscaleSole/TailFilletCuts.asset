@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a116f5b48c344d9e9d8d59da09b1cd52, type: 3}
+  m_Name: RoughscaleSole_TailFilletFilletCache
+  m_EditorClassIdentifier: Assembly-CSharp::SashimiBoy.Stage03FilletCutCache
+  modelRole: RoughscaleSole_TailFilletWholeFillet
+  remainingMeshes:
+  - {fileID: 4300000, guid: 3869bbc97e1aa704aa07f8cb0c8d163e, type: 2}
+  - {fileID: 4300000, guid: 1d13d41fecc83504da1657f5e30db7cc, type: 2}
+  - {fileID: 4300000, guid: 40e70e49c69286048a4a6c8a0766e291, type: 2}
+  - {fileID: 4300000, guid: 9d10a33af07c5a245972ce97900e30ea, type: 2}
+  - {fileID: 4300000, guid: 881d55c498a7146499d8632b0e854cc4, type: 2}
+  - {fileID: 4300000, guid: bd74f07fcdf014341ad048a73e6a17d5, type: 2}
+  - {fileID: 4300000, guid: a4727be1b6ab85d4daec0d65c712a105, type: 2}
+  - {fileID: 4300000, guid: 9b710f5491f870f448554ebb3ba6de27, type: 2}
+  - {fileID: 4300000, guid: 7f2b6731164593948aaa505a6ba5a785, type: 2}
+  - {fileID: 4300000, guid: 8c6849f7aea1fee468b35450327428ea, type: 2}
+  - {fileID: 4300000, guid: bf7cf4903a61d184c8ccdec21d164cc6, type: 2}
+  - {fileID: 4300000, guid: 9df95d3753a38a1409afc3d02a2a30ce, type: 2}
+  - {fileID: 0}
+  surfaceMaterial: {fileID: 2100000, guid: 3be8fd859c0062a4da9e3d338958f536, type: 2}
+  capMaterial: {fileID: 2100000, guid: 31896b9b42f24b24bb955e6124c0c9c5, type: 2}
+  cutPositions:
+  - -0.15
+  - -0.120000005
+  - -0.09
+  - -0.06
+  - -0.030000005
+  - 0
+  - 0.029999994
+  - 0.06000001
+  - 0.09
+  - 0.12
+  - 0.15
+  - 0.18

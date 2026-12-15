@@ -6,8 +6,14 @@ namespace SashimiBoy
     {
         public static void Bind(DayWorldSceneDirector director, SaveData save)
         {
-            if (director == null || director.gameObject.scene.name != SashimiBoyConstants.Scenes.FishShopDialogue ||
-                !DayWorldRules.Active(save) || (save.dayWorld.day != 4 && save.dayWorld.day != 5)) return;
+            if (director == null || !DayWorldRules.Active(save)) return;
+            if (director.gameObject.scene.name == SashimiBoyConstants.Scenes.EquipmentShop && save.dayWorld.day is 6 or 7)
+            {
+                BindShopEmployee(director, save);
+                return;
+            }
+            if (director.gameObject.scene.name != SashimiBoyConstants.Scenes.FishShopDialogue ||
+                (save.dayWorld.day != 4 && save.dayWorld.day != 5 && save.dayWorld.day != 7)) return;
             string npcId = DayWorldRules.RequiredNpc(save);
             if (!DayWorldRules.NpcSceneAvailable(save, npcId, director.gameObject.scene.name)) return;
             string name = "Day" + save.dayWorld.day + "_" + npcId;
@@ -38,6 +44,33 @@ namespace SashimiBoy
             var npc = actor.GetComponent<DayWorldNpc>();
             npc.runner = runner;
             director.npcs = director.GetComponentsInChildren<DayWorldNpc>(true);
+        }
+
+        // The owner still handles exchanges. Until Seojin has a dedicated model,
+        // the existing counter target plays the employee's dialogue in first person.
+        static void BindShopEmployee(DayWorldSceneDirector director, SaveData save)
+        {
+            bool due = DayWorldRules.RequiredNpc(save) == "seojin";
+            var label = director.transform.Find("ShopPrompt")?.GetComponent<TextMesh>();
+            if (label != null) label.text = due ? "서진 · E" : "";
+            if (!due) return;
+            var counter = director.transform.Find("ShopService");
+            var runner = director.transform.Find("DayWorldDialogue")?.GetComponent<DialogueRunner>();
+            if (counter == null || runner == null)
+            {
+                Debug.LogError("Seojin needs the shop counter and dialogue runner.");
+                return;
+            }
+            var npc = counter.GetComponent<DayWorldNpc>();
+            if (npc == null)
+            {
+                npc = counter.gameObject.AddComponent<DayWorldNpc>();
+                npc.npcId = "seojin";
+                npc.displayName = "서진";
+                npc.runner = runner;
+                director.npcs = director.GetComponentsInChildren<DayWorldNpc>(true);
+            }
+            npc.day = save.dayWorld.day;
         }
     }
 }

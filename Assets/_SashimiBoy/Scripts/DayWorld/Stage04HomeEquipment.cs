@@ -14,7 +14,10 @@ namespace SashimiBoy
             bool showMidi = DayWorldRules.Active(save) && save.dayWorld.day >= 4;
             if (existing != null) existing.gameObject.SetActive(showMidi);
             var template = director.equipmentStations?.FirstOrDefault(station => station != null && station.equipmentId == EquipmentId.Plugin);
-            BindMonitoringStation(director, template, showMidi && save.dayWorld.day == 5);
+            int day = showMidi ? save.dayWorld.day : 0;
+            BindDisplayStation(director, template, EquipmentId.MonitoringHeadphones, 5, day);
+            BindDisplayStation(director, template, EquipmentId.AudioInterface, 6, day);
+            BindDisplayStation(director, template, EquipmentId.XlrCable, 7, day);
             if (!showMidi || existing != null) return;
             var slot = director.transform.Find("HomeEquipmentSlots/Slot_04");
             if (template == null || slot == null) return;
@@ -45,24 +48,26 @@ namespace SashimiBoy
             station.Refresh();
         }
 
-        static void BindMonitoringStation(DayWorldSceneDirector director, HomeEquipmentStation template, bool visible)
+        static void BindDisplayStation(DayWorldSceneDirector director, HomeEquipmentStation template,
+            EquipmentId equipment, int slotNumber, int day)
         {
-            const string name = "HomeStation_MonitoringHeadphones";
+            bool visible = day >= slotNumber;
+            string name = "HomeStation_" + equipment;
             var existing = director.transform.Find(name);
             if (existing != null) existing.gameObject.SetActive(visible);
             if (!visible || existing != null) return;
-            var slot = director.transform.Find("HomeEquipmentSlots/Slot_05");
+            var slot = director.transform.Find($"HomeEquipmentSlots/Slot_{slotNumber:00}");
             if (template == null || slot == null)
             {
-                Debug.LogError("Day5 monitoring station needs the home workstation and Slot_05.");
+                Debug.LogError($"{equipment} needs the home workstation and Slot_{slotNumber:00}.");
                 return;
             }
-            // No dedicated headset mesh in the supplied assets. Reuse the existing
-            // monitoring display, practice camera and hand targets at the fifth slot.
+            // Reuse the display, practice camera and hand targets where no
+            // dedicated equipment mesh is supplied. Keep earlier stations usable.
             var station = Object.Instantiate(template, director.transform);
             station.name = name;
             station.transform.SetPositionAndRotation(slot.position, slot.rotation);
-            station.equipmentId = EquipmentId.MonitoringHeadphones;
+            station.equipmentId = equipment;
             var label = station.transform.Find("StationName")?.GetComponent<TextMesh>();
             if (label != null) label.text = ContentDefaults.FindEquipment(station.equipmentId).displayName + " · E";
             director.equipmentStations = director.GetComponentsInChildren<HomeEquipmentStation>(true);

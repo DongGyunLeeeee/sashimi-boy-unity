@@ -24,7 +24,7 @@ namespace SashimiBoy
         private Vector3 conversationPosition;
         private Quaternion conversationRotation;
         private float flinchPitch;
-        public string Prompt => displayName + "와 대화";
+        public string Prompt => displayName + (npcId == "seojin" ? "과 대화" : "와 대화");
         public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId) &&
             DayWorldRules.NpcSceneAvailable(SaveManager.Instance.Current, npcId, gameObject.scene.name);
 
@@ -42,6 +42,13 @@ namespace SashimiBoy
             var lines = DayWorldScenario.LinesForNpc(storyDay, storyBeat, npcId);
             if (lines.Length == 0) return;
 
+            if (npcId == "seojin" && faceAnchor == null)
+            {
+                // Keep the current camera at the counter. The regular runner
+                // handles the input lock, Esc cancellation and re-entry.
+                PlayConversation(lines);
+                return;
+            }
             playerRig = actor.GetComponent<KevinFirstPersonCameraRig>();
             view = playerRig != null ? playerRig.controlledCamera : Camera.main;
             if (view == null || faceAnchor == null) return;
@@ -65,6 +72,10 @@ namespace SashimiBoy
             }
             view.transform.SetPositionAndRotation(conversationPosition, conversationRotation);
             view.fieldOfView = 45f;
+            PlayConversation(lines);
+        }
+        private void PlayConversation(DialogueLine[] lines)
+        {
             inConversation = true;
             if (motorcycle != null) motorcycleRestPosition = motorcycle.localPosition;
             runner.OnDialogueFinished += Finished;
@@ -117,7 +128,9 @@ namespace SashimiBoy
             else if (line.actionId == "handshake") StartCoroutine(HandshakeBeat(line.text));
             else if (line.actionId == "kevin_quiet" || line.actionId == "motorcycle_depart" ||
                 line.actionId == "jaehoon_enters" || line.actionId == "jaehoon_suit" ||
-                line.actionId == "jaehoon_eye_contact" || line.actionId == "jaehoon_menu")
+                line.actionId == "jaehoon_eye_contact" || line.actionId == "jaehoon_menu" ||
+                line.actionId == "cheolsu_glass" || line.actionId == "kevin_looks_at_cheolsu" ||
+                line.actionId == "jaehoon_pause")
                 DayWorldFlow.Instance?.Notice(line.text);
         }
         private IEnumerator HandshakeBeat(string caption)

@@ -38,4 +38,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_SashimiBoy/Scenes/Stage05_Mackerel.unity
     guid: 368592c02437c2a4393b3a872d983e81
+  - enabled: 1
+    path: Assets/_SashimiBoy/Scenes/Stage06_Yellowtail.unity
+    guid: 1787fd78f585b6340810548ff29d920f
+  - enabled: 1
+    path: Assets/_SashimiBoy/Scenes/Stage07_RoughscaleSole.unity
+    guid: 9f875cdc017e7a74a893e7265ae212f8
   m_configObjects: {}

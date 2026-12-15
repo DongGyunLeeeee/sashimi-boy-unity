@@ -39,7 +39,7 @@ namespace SashimiBoy
                 if (FindAnyObjectByType<DayWorldStageBridge>() == null) new GameObject("DayWorldStageBridge").AddComponent<DayWorldStageBridge>();
                 return;
             }
-            // Stages 3–5 own pause/abort and their music clock. Keep the world checkpoint
+            // Stages 3–7 own pause/abort and their music clock. Keep the world checkpoint
             // at the shop rather than persisting an unsupported mid-cut scene.
             if (IsContinuousWorkScene(scene.name)) return;
             if (scene.name != SashimiBoyConstants.Scenes.Bootstrap)
@@ -52,7 +52,8 @@ namespace SashimiBoy
             }
         }
         static bool IsContinuousWorkScene(string name) => name == DayWorldRules.StageThreeScene ||
-            name == DayWorldRules.StageFourScene || name == DayWorldRules.StageFiveScene;
+            name == DayWorldRules.StageFourScene || name == DayWorldRules.StageFiveScene ||
+            name == DayWorldRules.StageSixScene || name == DayWorldRules.StageSevenScene;
         private IEnumerator RestoreSpawn(string id)
         {
             yield return null;

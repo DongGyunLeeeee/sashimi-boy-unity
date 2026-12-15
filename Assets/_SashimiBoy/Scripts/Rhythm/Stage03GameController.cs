@@ -24,9 +24,11 @@ namespace SashimiBoy
         public GameObject startPanel,pausePanel,failurePanel,resultPanel;
         public Text resultText;
         public Image songFill;
+        public LateStageAssembly LateAssembly { get; private set; }
+        private int LateStage => chart is LateStageChart late ? late.stageNumber : 0;
         public bool IsMullet => chart is Stage04Chart;
         public bool IsMackerel => chart is Stage05Chart;
-        public string FishDisplayName => IsMackerel ? "고등어" : IsMullet ? "숭어" : "가자미";
+        public string FishDisplayName => LateStage == 6 ? "방어" : LateStage == 7 ? "줄가자미" : IsMackerel ? "고등어" : IsMullet ? "숭어" : "가자미";
         public Stage03RunState Run {get;}=new Stage03RunState();
         public int Score {get;private set;}
         public int Combo {get;private set;}
@@ -74,13 +76,23 @@ namespace SashimiBoy
         {
             chart.Validate();
             int[] counts = chart.phases.Select(p => p.noteTimesMs.Length).ToArray();
-            if (IsMackerel) Run.ConfigureMackerel(counts); else Run.Configure(counts);
-            assembly.BeginTwoFilletPreparation();
-            if (IsMackerel != (assembly.Mackerel != null))
-                throw new InvalidOperationException("Preparation rig does not match the stage chart.");
-            assembly.enabled=false;
-            if(fillets==null||fillets.Length!=2||plateSlots==null||plateSlots.Length!=24)
-                throw new InvalidOperationException("Stage3 needs two surfaces and twenty-four plate slots.");
+            if (LateStage != 0)
+            {
+                LateAssembly = GetComponentInChildren<LateStageAssembly>(true);
+                Run.ConfigureLateStage(LateStage, counts);
+                if (LateAssembly == null || LateAssembly.stageNumber != LateStage)
+                    throw new InvalidOperationException("Multi-part workstation and stage chart disagree.");
+            }
+            else
+            {
+                if (IsMackerel) Run.ConfigureMackerel(counts); else Run.Configure(counts);
+                assembly.BeginTwoFilletPreparation();
+                if (IsMackerel != (assembly.Mackerel != null))
+                    throw new InvalidOperationException("Preparation rig does not match the stage chart.");
+                assembly.enabled=false;
+            }
+            if(fillets==null||fillets.Length!=Run.Slices.Length||plateSlots==null||plateSlots.Length!=24)
+                throw new InvalidOperationException("Incorrect number of work surfaces or plate slots.");
             ResetRun();
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             if(GameFlowManager.Instance!=null)GameFlowManager.Instance.SetLocation(GameLocation.FishStage);
@@ -120,11 +132,15 @@ namespace SashimiBoy
             phaseCompletionQueued=phaseCompletionCommitted=false;
             Started=Paused=ResultShown=ClearRecorded=returning=clearApplied=false;resultDelay=-1;preparedFillet=-1;
             for(int i=0;i<fillets.Length;i++){fillets[i].ResetCuts();fillets[i].SetCuttingEnabled(false);}
-            assembly.BeginTwoFilletPreparation();hasPreparationBounds=false;
-            GroundBody();
-            Bounds whole=PreparationBodyBounds(0);
-            Vector3 longAxis=whole.size.x>=whole.size.z?Vector3.right:Vector3.forward;
-            fishLongAxisLocal=assembly.transform.InverseTransformDirection(longAxis);
+            if (LateAssembly != null) LateAssembly.ResetForRun(cooking);
+            else
+            {
+                assembly.BeginTwoFilletPreparation();hasPreparationBounds=false;
+                GroundBody();
+                Bounds whole=PreparationBodyBounds(0);
+                Vector3 longAxis=whole.size.x>=whole.size.z?Vector3.right:Vector3.forward;
+                fishLongAxisLocal=assembly.transform.InverseTransformDirection(longAxis);
+            }
             foreach(var slice in slices)if(slice!=null)Destroy(slice);
             slices.Clear();sliceOwners.Clear();
             startPanel.SetActive(true);pausePanel.SetActive(false);failurePanel.SetActive(false);resultPanel.SetActive(false);
@@ -151,15 +167,17 @@ namespace SashimiBoy
             {
                 phaseCompletionQueued=true;
                 var completion=new VisualCut{generation=presentationGeneration,phase=Run.Phase,
-                    ordinal=Mathf.Max(0,Run.Hits-1),sliceTarget=Run.Phase>=6?Run.Slices[Run.Phase-6]:0,
-                    changesPreparation=Run.Phase<6,finishing=false,
+                    ordinal=Mathf.Max(0,Run.Hits-1),sliceTarget=Run.CurrentSurface>=0?Run.Slices[Run.CurrentSurface]:0,
+                    changesPreparation=Run.CurrentSurface<0,
+                    // The two scored incisions per face are already visible at the deadline.
+                    finishing=LateStage==7 && (Run.Phase==5 || Run.Phase==7 || Run.Phase>=11),
                     point=IsMackerel && Run.Phase <= 2 ? PreparationWorkPoint(Run.Phase) :
                         CutContactPoint(Run.Phase,Mathf.Max(0,Run.Hits-1)),direction=CutDirection(Run.Phase)};
                 completion.completesPhase=true;
                 visualCuts.Enqueue(completion);StartNextStroke();return;
             }
             if(!phaseCompletionCommitted){Fail("구간 완료 동작을 확인해 주세요.");return;}
-            if(Run.Phase==Run.TurnPhase&&!assembly.IsBackFacing){Fail("뒤집기 노트를 성공해야 합니다.");return;}
+            if(Run.Phase==Run.TurnPhase&&!(LateAssembly != null ? LateAssembly.BackFacing : assembly.IsBackFacing)){Fail("뒤집기 노트를 성공해야 합니다.");return;}
             if(!Run.TryAdvance()){Fail("손질 구간의 노트 처리를 확인해 주세요.");return;}
             phaseCompletionQueued=phaseCompletionCommitted=false;
             NoteCursor=0;phaseBaseScore=Score;
@@ -182,12 +200,12 @@ namespace SashimiBoy
             var judged=RhythmJudge.Judge(chart.bpm,inputMs,NextNoteMs,Offset,RhythmDifficulty.Casual);
             if(!judged.IsHit)return false;
             int phase=Run.Phase,ordinal=Run.Hits;
-            bool finishing=phase>=6&&Run.PhaseSatisfied;
+            bool finishing=(Run.CurrentSurface>=0 || (LateStage==7 && phase>=11)) && Run.PhaseSatisfied;
             if(!Run.TryHit())throw new InvalidOperationException("Stage3 state rejected a validated rhythm note.");
             var cut=new VisualCut{generation=presentationGeneration,phase=phase,ordinal=ordinal,
                 // Reserve the final physical slice until the section passes.
                 // Its work credit still comes exclusively from successful notes.
-                sliceTarget=phase>=6?Mathf.Min(11,Run.Slices[phase-6]):0,
+                sliceTarget=Run.CurrentSurface>=0?Mathf.Min(Run.SliceCount-1,Run.Slices[Run.CurrentSurface]):0,
                 changesPreparation=false,finishing=finishing,
                 point=CutContactPoint(phase,ordinal),direction=CutDirection(phase)};
             NoteCursor++;Combo++;MaxCombo=Mathf.Max(MaxCombo,Combo);hitAttempts++;Score+=(int)(1000*judged.ScoreCoefficient);
@@ -213,13 +231,17 @@ namespace SashimiBoy
                 cooking.AdvancePresentation(step);remaining-=step;
                 if(Run.Failed||returning)break;
             }
-            if(!Run.Failed&&!returning){assembly.AdvancePresentation(deltaSeconds);GroundBody();}
+            if(!Run.Failed&&!returning)
+            {
+                if (LateAssembly != null) LateAssembly.Advance(deltaSeconds);
+                else { assembly.AdvancePresentation(deltaSeconds); GroundBody(); }
+            }
         }
         private void StartNextStroke()
         {
             if(activeVisualCut!=null||visualCuts.Count==0||Paused||Run.Failed||returning)return;
             var cut=visualCuts.Dequeue();activeVisualCut=cut;
-            int motion = IsMackerel ? Stage05MackerelParts.Stroke(cut.phase) : cut.phase;
+            int motion = LateAssembly != null ? LateAssembly.Motion(cut.phase) : IsMackerel ? Stage05MackerelParts.Stroke(cut.phase) : cut.phase;
             if(!cooking.BeginStroke(cut.finishing?8:motion,cut.point,cut.direction,()=>CommitVisualCut(cut),()=>FinishVisualCut(cut)))
                 Fail("칼 동작을 다시 시도해 주세요.");
         }
@@ -227,9 +249,9 @@ namespace SashimiBoy
         {
             if(cut.generation!=presentationGeneration||cut!=activeVisualCut||cut.committed||Paused||Run.Failed||returning||cut.phase!=Run.Phase)return;
             cut.committed=true;
-            if(cut.phase>=6)
+            int owner=Run.SurfaceIndex(cut.phase);
+            if(owner>=0)
             {
-                int owner=cut.phase-6;
                 // A successful rhythm note advances the real cut's work meter.
                 // Only a contact that crosses the next slice boundary emits it.
                 while(fillets[owner].CutCount<cut.sliceTarget)
@@ -239,6 +261,10 @@ namespace SashimiBoy
                 }
                 UpdateFilletSupport(owner);
                 if(!fillets[owner].IsEmpty)cooking.SetWorkPoint(fillets[owner].NextCutPosition);
+            }
+            else if (LateAssembly != null)
+            {
+                if (!cut.completesPhase) LateAssembly.Strike(cut.phase, cut.ordinal, Run.RequiredHits);
             }
             else if(cut.changesPreparation)
             {
@@ -256,14 +282,18 @@ namespace SashimiBoy
                     cut.phase==3?assembly.TryTurnOver():cut.phase==4?assembly.TryRemoveSkin(1):assembly.TrySeparateWholeFillet(1);
                 if(!changed)Fail("생선 손질 순서를 확인해 주세요.");
             }
-            if(cut.completesPhase&&!Run.Failed)phaseCompletionCommitted=true;
+            if (cut.completesPhase && !Run.Failed)
+            {
+                if (LateAssembly != null) LateAssembly.Complete(cut.phase);
+                phaseCompletionCommitted=true;
+            }
         }
         private void FinishVisualCut(VisualCut cut)
         {
             if(cut.generation!=presentationGeneration||cut!=activeVisualCut)return;
             activeVisualCut=null;
-            if(cut.phase>=6&&cut.phase==Run.Phase&&!fillets[cut.phase-6].IsEmpty)
-                cooking.SetWorkPoint(fillets[cut.phase-6].NextCutPosition);
+            if(Run.CurrentSurface>=0&&cut.phase==Run.Phase&&!fillets[Run.CurrentSurface].IsEmpty)
+                cooking.SetWorkPoint(fillets[Run.CurrentSurface].NextCutPosition);
         }
         private void CancelPendingCuts()
         {
@@ -272,6 +302,7 @@ namespace SashimiBoy
         }
         private bool PartsAreMoving()
         {
+            if (LateAssembly != null) return LateAssembly.Moving;
             if(assembly.head.IsMoving || (IsMackerel && assembly.Mackerel.IsMoving))return true;
             foreach(var part in assembly.wholeFillets)if(part.IsMoving)return true;
             foreach(var part in assembly.skins)if(part.IsMoving)return true;
@@ -280,7 +311,9 @@ namespace SashimiBoy
         }
         private Vector3 CutDirection(int phase)
         {
-            if(phase>=6)return fillets[phase-6].meshFilter.transform.right;
+            int owner=Run.SurfaceIndex(phase);
+            if(owner>=0)return fillets[owner].meshFilter.transform.right;
+            if (LateAssembly != null) return LateAssembly.Direction(phase);
             if (phase == 0 && IsMullet) return GetMulletNeckTransform().right;
             if (IsMackerel && phase <= 1) return assembly.bodyPivot.right;
             Vector3 longitudinal=Vector3.ProjectOnPlane(assembly.transform.TransformDirection(fishLongAxisLocal),Vector3.up).normalized;
@@ -288,13 +321,15 @@ namespace SashimiBoy
         }
         private Vector3 CutContactPoint(int phase,int ordinal)
         {
-            if(phase>=6)
+            int owner=Run.SurfaceIndex(phase);
+            if(owner>=0)
             {
-                var surface=fillets[phase-6];
-                int index=Mathf.Clamp(ordinal*12/Mathf.Max(12,Run.RequiredHits),0,11);
+                var surface=fillets[owner];
+                int index=Mathf.Clamp(ordinal*Run.SliceCount/Mathf.Max(Run.SliceCount,Run.RequiredHits),0,Run.SliceCount-1);
                 return surface.ContactAt(index);
             }
             float progress=Mathf.Clamp01(ordinal/(float)Mathf.Max(1,Run.RequiredHits-1));
+            if (LateAssembly != null) return LateAssembly.Contact(phase, progress);
             if (IsMackerel && phase <= 1)
                 return PreparationWorkPoint(phase) + CutDirection(phase) * ((progress - .5f) * (phase == 0 ? .04f : .016f));
             if (phase == 0 && IsMullet)
@@ -322,10 +357,10 @@ namespace SashimiBoy
         private void PreparePhase()
         {
             SetSurfacesEnabled(false);
-            if(Run.Phase>=6&&Run.Phase<8)
+            if(Run.CurrentSurface>=0)
             {
-                int index=Run.Phase-6;
-                if(preparedFillet!=index)
+                int index=Run.CurrentSurface;
+                if(LateAssembly == null && preparedFillet!=index)
                 {
                     var part=assembly.GetStoredWholeFillet(index);
                     if(part==null)throw new InvalidOperationException("Stage3 whole-side fillet is not stored.");
@@ -359,6 +394,7 @@ namespace SashimiBoy
         }
         public Vector3 PreparationWorkPoint(int phase)
         {
+            if (LateAssembly != null) return LateAssembly.Contact(phase, .5f);
             if (phase == 0 && IsMullet)
             {
                 Transform neck = GetMulletNeckTransform();
@@ -402,9 +438,9 @@ namespace SashimiBoy
         private void SpawnSlice(int owner)
         {
             if(slices.Count>=24)throw new InvalidOperationException("Too many Stage3 slices.");
-            var go=Instantiate(assembly.sashimiSlicePrefab,sliceRoot);
+            var go=Instantiate(LateAssembly != null ? LateAssembly.SliceFor(slices.Count) : assembly.sashimiSlicePrefab,sliceRoot);
             var slot=plateSlots[slices.Count];
-            go.name=(IsMackerel ? "Stage05_Slice_" : IsMullet ? "Stage04_Slice_" : "Stage03_Slice_")+slices.Count;
+            go.name=(LateAssembly != null ? "Stage0" + LateStage + "_Slice_" : IsMackerel ? "Stage05_Slice_" : IsMullet ? "Stage04_Slice_" : "Stage03_Slice_")+slices.Count;
             go.transform.SetPositionAndRotation(slot.position,slot.rotation);
             go.transform.localScale=Vector3.one*sliceUniformScale;
             float bottom=float.PositiveInfinity;
@@ -430,7 +466,7 @@ namespace SashimiBoy
             Paused=!Paused;pausePanel.SetActive(Paused);
             cooking.SetPaused(Paused);
             if(Paused){clock.Pause();SetSurfacesEnabled(false);}
-            else if(!Run.Failed){clock.Resume();if(Run.Phase>=6)fillets[Run.Phase-6].SetCuttingEnabled(true);}
+            else if(!Run.Failed){clock.Resume();if(Run.CurrentSurface>=0)fillets[Run.CurrentSurface].SetCuttingEnabled(true);}
         }
         private void ShowResult()
         {
@@ -455,9 +491,11 @@ namespace SashimiBoy
                 {
                     GameFlowManager.Instance.CompleteStage(new StageClearPayload
                     {
-                        stageId=IsMackerel ? SashimiBoyConstants.StageIds.Mackerel : IsMullet ? SashimiBoyConstants.StageIds.Mullet : SashimiBoyConstants.StageIds.Sole,
-                        nextStageId=IsMackerel ? SashimiBoyConstants.StageIds.Yellowtail : IsMullet ? SashimiBoyConstants.StageIds.Mackerel : SashimiBoyConstants.StageIds.Mullet,
-                        fishType=IsMackerel ? FishType.Mackerel : IsMullet ? FishType.Mullet : FishType.Sole,
+                        stageId=LateStage==6 ? SashimiBoyConstants.StageIds.Yellowtail :
+                            LateStage==7 ? SashimiBoyConstants.StageIds.RoughscaleSole : IsMackerel ? SashimiBoyConstants.StageIds.Mackerel : IsMullet ? SashimiBoyConstants.StageIds.Mullet : SashimiBoyConstants.StageIds.Sole,
+                        nextStageId=LateStage==6 ? SashimiBoyConstants.StageIds.RoughscaleSole :
+                            LateStage==7 ? SashimiBoyConstants.StageIds.ConvictGrouper : IsMackerel ? SashimiBoyConstants.StageIds.Yellowtail : IsMullet ? SashimiBoyConstants.StageIds.Mackerel : SashimiBoyConstants.StageIds.Mullet,
+                        fishType=LateStage==6 ? FishType.Yellowtail : LateStage==7 ? FishType.RoughscaleSole : IsMackerel ? FishType.Mackerel : IsMullet ? FishType.Mullet : FishType.Sole,
                         rewardPlates=1,accuracy01=Accuracy01,yield01=1,score=Score,allNasty=false
                     });
                     clearApplied=!DayWorldFlow.Active||manager.Current.dayWorld.beat!=before;
@@ -469,8 +507,8 @@ namespace SashimiBoy
             try {manager.Save();ClearRecorded=true;}
             catch(IOException){resultText.text="회 한 접시 완성\n클리어 기록을 저장하지 못했습니다.\nF 또는 버튼으로 저장을 다시 시도하세요.";return false;}
             catch(UnauthorizedAccessException){resultText.text="회 한 접시 완성\n저장할 수 없습니다. F 또는 버튼으로 다시 시도하세요.";return false;}
-            string stageResult = IsMackerel ? "STAGE 05 CLEAR" : IsMullet ? "STAGE 04 CLEAR" : "STAGE 03 CLEAR";
-            string nextNpc = IsMackerel ? "준석과" : IsMullet ? "민재와" : "철수와";
+            string stageResult = LateStage!=0 ? "STAGE 0"+LateStage+" CLEAR" : IsMackerel ? "STAGE 05 CLEAR" : IsMullet ? "STAGE 04 CLEAR" : "STAGE 03 CLEAR";
+            string nextNpc = LateStage==7 ? "퇴근길에 재훈과" : IsMackerel ? "준석과" : IsMullet ? "민재와" : "철수와";
             resultText.text=stageResult+" · 회 한 판 완성\n\nSCORE  "+Score+"\nMAX COMBO  "+MaxCombo+
                 "\nYIELD  100.0%\n회 24점 · "+nextNpc+" 이야기하세요";
             return true;
@@ -499,7 +537,7 @@ namespace SashimiBoy
             if(songFill!=null)
             {
                 double first=chart.phases[0].noteTimesMs[0]-2500d;
-                var final=chart.phases[7].noteTimesMs;
+                var final=chart.phases[chart.phases.Length-1].noteTimesMs;
                 float progress=Mathf.Clamp01((float)((clock.SongTimeMs-first)/(final[final.Length-1]+2000d-first)));
                 songFill.fillAmount=progress;
                 if(songFill.sprite==null)songFill.rectTransform.localScale=new Vector3(progress,1,1);

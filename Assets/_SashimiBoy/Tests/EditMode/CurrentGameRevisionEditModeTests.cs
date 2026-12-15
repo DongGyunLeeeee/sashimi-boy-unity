@@ -128,6 +128,8 @@ namespace SashimiBoy.Tests
         [TestCase(3,"Plugin")]
         [TestCase(4,"MidiKeyboard")]
         [TestCase(5,"MonitoringHeadphones")]
+        [TestCase(6,"AudioInterface")]
+        [TestCase(7,"XlrCable")]
         public void Sleep_SavesPendingClear_ContinueIsIdempotent(int day,string equipment)
         {
             var save=RuntimeReflection.InvokeStatic("SashimiBoy.SaveData","CreateNew");
@@ -147,17 +149,21 @@ namespace SashimiBoy.Tests
                 ((IList)RuntimeReflection.GetField(progress,"completedDialogues")).Add("4:"+npc);
             if(day==5) foreach(string npc in new[]{"jaehoon","junseok"})
                 ((IList)RuntimeReflection.GetField(progress,"completedDialogues")).Add("5:"+npc);
+            if(day==6) foreach(string npc in new[]{"cheolsu","seojin","misuk"})
+                ((IList)RuntimeReflection.GetField(progress,"completedDialogues")).Add("6:"+npc);
+            if(day==7) foreach(string npc in new[]{"seongho","jaehoon","seojin"})
+                ((IList)RuntimeReflection.GetField(progress,"completedDialogues")).Add("7:"+npc);
             Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules","Sleep",save),Is.EqualTo(true));
             Assert.That(RuntimeReflection.GetField(progress,"pendingStageClear"),Is.EqualTo(day));
             string json=JsonUtility.ToJson(save);
             var restored=JsonUtility.FromJson(json,save.GetType());
             Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules","Sleep",restored),Is.EqualTo(false));
             Assert.That(JsonUtility.ToJson(restored),Is.EqualTo(json));
-            Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules","ContinueAfterStageClear",restored),Is.EqualTo(day<5));
+            Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules","ContinueAfterStageClear",restored),Is.EqualTo(day<7));
             var after=RuntimeReflection.GetField(restored,"dayWorld");
-            Assert.That(RuntimeReflection.GetField(after,"pendingStageClear"),Is.EqualTo(day<5?0:5));
+            Assert.That(RuntimeReflection.GetField(after,"pendingStageClear"),Is.EqualTo(day<7?0:7));
             Assert.That(RuntimeReflection.GetField(after,"nightsSlept"),Is.EqualTo(day));
-            Assert.That(RuntimeReflection.GetField(after,"beat").ToString(),Is.EqualTo(day<3?"MorningConversation":day<5?"Work":"Complete"));
+            Assert.That(RuntimeReflection.GetField(after,"beat").ToString(),Is.EqualTo(day<3?"MorningConversation":day<7?"Work":"Complete"));
             string once=JsonUtility.ToJson(restored);
             Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules","ContinueAfterStageClear",restored),Is.EqualTo(false));
             Assert.That(JsonUtility.ToJson(restored),Is.EqualTo(once));

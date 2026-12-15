@@ -14,11 +14,12 @@ namespace SashimiBoy
         public MeshFilter meshFilter;
         public MeshRenderer meshRenderer;
         public int CutCount { get; private set; }
-        public int CutsPerFillet => Stage03FilletCutCache.ApprovedCutsPerFillet;
+        public int CutsPerFillet => cutCache != null ? cutCache.CutCount : Stage03FilletCutCache.ApprovedCutsPerFillet;
         public bool IsEmpty => CutCount == CutsPerFillet;
         public bool CuttingEnabled { get; private set; } = true;
         private Material[] cutMaterials;
         private Stage05MackerelParts mackerel;
+        private LateStageAssembly lateStage;
 
         private void Awake()
         {
@@ -34,6 +35,7 @@ namespace SashimiBoy
             if (meshFilter == null || meshRenderer == null || meshFilter.gameObject != meshRenderer.gameObject)
                 throw new InvalidOperationException("Bind the same fillet MeshFilter and MeshRenderer.");
             cutCache = cache;
+            lateStage = GetComponentInParent<LateStageAssembly>(true);
             mackerel = GetComponentInParent<Stage05MackerelParts>(true);
             cutMaterials = new[] { cache.surfaceMaterial, cache.capMaterial };
             ResetCuts();
@@ -64,6 +66,7 @@ namespace SashimiBoy
         // retain their original cache schema and established strike line.
         public Vector3 ContactAt(int index)
         {
+            if (lateStage != null) return lateStage.SurfacePoint(this, index);
             if (mackerel != null) return meshFilter.transform.TransformPoint(mackerel.surfaceContacts[index]);
             Bounds bounds = cutCache.remainingMeshes[0].bounds;
             return meshFilter.transform.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, cutCache.cutPositions[index]));

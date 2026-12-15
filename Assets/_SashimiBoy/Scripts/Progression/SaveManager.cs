@@ -116,6 +116,16 @@ namespace SashimiBoy
                     current.currentStageId = SashimiBoyConstants.StageIds.Mackerel;
             }
 
+            // Continue from the former Day5 endpoint without replaying a clear.
+            // A post-work save already targets the following stage.
+            if (DayWorldRules.Active(current) && current.dayWorld.day is 6 or 7 &&
+                current.dayWorld.nightsSlept >= current.dayWorld.day - 1)
+            {
+                string stageId = DayWorldRules.StageId(current);
+                current.UnlockStage(stageId);
+                if (!current.IsStageCleared(stageId)) current.currentStageId = stageId;
+            }
+
             OnSaveLoaded?.Invoke(current);
         }
 
@@ -170,7 +180,7 @@ namespace SashimiBoy
 
             if (stage != null)
             {
-                int plates = DayWorldRules.Active(current) && stage.stageId == SashimiBoyConstants.StageIds.Mackerel
+                int plates = DayWorldRules.Active(current) && current.dayWorld.day >= 5
                     ? stage.rewardPlates : Mathf.Max(stage.rewardPlates, payload.rewardPlates);
                 current.AddPlates(stage.fishType, plates);
                 if (!string.IsNullOrWhiteSpace(stage.nextStageId))

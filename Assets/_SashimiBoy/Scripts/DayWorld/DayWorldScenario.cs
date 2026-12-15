@@ -9,7 +9,18 @@ namespace SashimiBoy
         static DialogueLine Act(string id, string source, int page) => new DialogueLine { kind=DialogueLineKind.Action, actionId=id, text=source, sourcePage=page, autoAdvanceDelay=1.1f };
         public static DialogueLine[] LinesForNpc(int storyDay, DayWorldBeat storyBeat, string npcId)
         {
-            if (storyDay < 1 || storyDay > 5) return System.Array.Empty<DialogueLine>();
+            if (storyDay < 1 || storyDay > DayWorldRules.LastPlayableDay) return System.Array.Empty<DialogueLine>();
+            if (storyDay == 6 || storyDay == 7)
+                return Lines((storyDay, storyBeat, npcId) switch
+                {
+                    (6, DayWorldBeat.AfterWorkConversation, "cheolsu") => "cheolsu_day6",
+                    (6, DayWorldBeat.ShopConversation, "seojin") => "seojin_day6",
+                    (6, DayWorldBeat.EveningConversation, "misuk") => "misuk_day6",
+                    (7, DayWorldBeat.Work, "seongho") => "seongho_day7",
+                    (7, DayWorldBeat.EveningConversation, "jaehoon") => "jaehoon_day7",
+                    (7, DayWorldBeat.ShopConversation, "seojin") => "seojin_day7",
+                    _ => null
+                });
             if (storyDay == 5)
                 return Lines((storyBeat, npcId) switch
                 {
@@ -83,6 +94,12 @@ namespace SashimiBoy
                 case "misuk_day4": return MisukDayFour();
                 case "jaehoon_day5": return JaehoonDayFive();
                 case "junseok_day5": return JunseokDayFive();
+                case "cheolsu_day6": return CheolsuDaySix();
+                case "seojin_day6": return SeojinDaySix();
+                case "misuk_day6": return MisukDaySix();
+                case "seongho_day7": return SeonghoDaySeven();
+                case "jaehoon_day7": return JaehoonDaySeven();
+                case "seojin_day7": return SeojinDaySeven();
                 default: return new DialogueLine[0];
             }
         }

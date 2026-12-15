@@ -13,7 +13,7 @@ namespace SashimiBoy.Tests
 {
     // Real world objects and isolated disk saves. The receipt is synthetic here;
     // Stage04MulletGameplayPlayModeTests owns the actual judged rhythm completion.
-    public sealed class Day4ProgressionPlayModeTests
+    public sealed partial class Day4ProgressionPlayModeTests
     {
         Component manager, flow;
         object originalSave, originalAuto, originalPath;
@@ -90,15 +90,23 @@ namespace SashimiBoy.Tests
             bool enabled = character != null && character.enabled;
             if (enabled) character.enabled = false;
             Vector3 position = target.transform.position + target.transform.forward * 1.65f; position.y = .94f;
+            // Approach the counter from the shop aisle and the seated customer from the open side.
+            if (target.name == "ShopService" || target.name == "Owner_EquipmentShopOwner") position = new Vector3(0f, .94f, .1f);
+            if (target.name == "PF_Cheolsu") position = new Vector3(1.3f, .94f, -2.1f);
             if (target.GetType().Name == "HomeEquipmentStation") position = ((Transform)Get(target, "playerPosition")).position;
             actor.transform.position = position;
             if (enabled) character.enabled = true;
             yield return null;
-            Vector3 direction = target.GetComponent<Collider>().bounds.center - Camera.main.transform.position;
+            // As on Day1 the chair back occludes Cheolsu's waist. Look at his
+            // visible face from the aisle and still require the real sensor hit.
+            Vector3 focus = target.name == "PF_Cheolsu"
+                ? ((Transform)Get(target, "faceAnchor")).position
+                : target.GetComponent<Collider>().bounds.center;
+            Vector3 direction = focus - Camera.main.transform.position;
             float yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
             float pitch = -Mathf.Atan2(direction.y, new Vector2(direction.x, direction.z).magnitude) * Mathf.Rad2Deg;
             Call(Find("KevinFirstPersonCameraRig"), "RestoreStageEntryView", yaw - actor.transform.eulerAngles.y, pitch);
-            Physics.SyncTransforms(); yield return null;
+            Physics.SyncTransforms(); yield return null; yield return null;
             Call(Find("InteractionSensor"), "FindCurrent");
             Assert.That(Call(Find("InteractionSensor"), "get_Current"), Is.EqualTo(target), "Actual sensor must discover " + target.name);
         }
@@ -205,7 +213,7 @@ namespace SashimiBoy.Tests
         }
 
         [UnityTest]
-        public IEnumerator Day5_FormerDay4Save_ResumeAtShop_TwoActors_ExactlyOneExchange_Stage6Pending()
+        public IEnumerator Day5_FormerDay4Save_ResumeAtShop_TwoActors_ExactlyOneExchange_ContinueToDay6()
         {
             // Start at the old serialized endpoint, without a pre-existing Mackerel unlock.
             const string stage = "STAGE_05_MACKEREL";
@@ -277,14 +285,18 @@ namespace SashimiBoy.Tests
             Call(station, "Interact", Actor); yield return new WaitForSecondsRealtime(4.8f);
             Assert.That(Beat, Is.EqualTo("Sleep")); RoundTrip();
             Call(Find("DayWorldSceneDirector"), "UseBed", Actor); yield return new WaitForSecondsRealtime(1.5f);
-            Assert.That(Beat, Is.EqualTo("Complete")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(5));
+            Assert.That(Beat, Is.EqualTo("Wake")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(5));
             var screen = Find("DayWorldStageClearScreen"); var next = (Button)Get(screen, "continueButton");
-            Assert.That(next.interactable, Is.False);
-            Assert.That(next.GetComponentInChildren<Text>().text, Is.EqualTo("다음 스테이지 준비 중"));
+            Assert.That(next.interactable, Is.True);
+            Assert.That(next.GetComponentInChildren<Text>().text, Is.EqualTo("이어서 하기"));
             RoundTrip();
             ((Button)Get(screen, "saveAndExitButton")).onClick.Invoke(); yield return WaitScene("Bootstrap");
             Call(manager, "LoadOrCreate"); Call(flow, "ContinueGame"); yield return WaitScene("KevinHome");
-            Assert.That(Beat, Is.EqualTo("Complete")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(5));
+            Assert.That(Beat, Is.EqualTo("Wake")); Assert.That(Get(Progress, "pendingStageClear"), Is.EqualTo(5));
+            ((Button)Get(Find("DayWorldStageClearScreen"), "continueButton")).onClick.Invoke(); yield return WaitScene("KevinHome");
+            Assert.That(Get(Progress, "day"), Is.EqualTo(6));
+            Assert.That(Beat, Is.EqualTo("Work"));
+            Assert.That(Rule("CanStart", Current, "STAGE_06_YELLOWTAIL"), Is.EqualTo(true));
             Assert.That(Rule("ContinueAfterStageClear", Current), Is.EqualTo(false));
             Assert.That(Call(Current, "GetPlates", fish), Is.Zero);
             Assert.That(((IList)Get(Current, "ownedEquipmentIds")).Cast<string>().Count(id => id == "MonitoringHeadphones"), Is.EqualTo(1));

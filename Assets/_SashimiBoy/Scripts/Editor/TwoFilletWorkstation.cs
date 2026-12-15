@@ -22,11 +22,12 @@ namespace SashimiBoy.EditorTools
             if (cache == null) { cache = ScriptableObject.CreateInstance<Stage03FilletCutCache>(); AssetDatabase.CreateAsset(cache, cachePath); }
             cache.name = species + "FilletCache"; cache.modelRole = species + "WholeFillet";
             cache.surfaceMaterial = exterior; cache.capMaterial = cap;
-            cache.remainingMeshes = new Mesh[13]; cache.remainingMeshes[0] = source; cache.cutPositions = new float[12];
-            for (int i = 1; i <= 12; i++)
+            int cuts = cache.CutCount;
+            cache.remainingMeshes = new Mesh[cuts+1]; cache.remainingMeshes[0] = source; cache.cutPositions = new float[cuts];
+            for (int i = 1; i <= cuts; i++)
             {
-                float z = Mathf.Lerp(source.bounds.min.z, source.bounds.max.z, i / 12f); cache.cutPositions[i - 1] = z;
-                if (i < 12) cache.remainingMeshes[i] = SaveMesh(Stage03FilletCutAuthoring.BuildClippedMesh(source, z),
+                float z = Mathf.Lerp(source.bounds.min.z, source.bounds.max.z, i / (float)cuts); cache.cutPositions[i - 1] = z;
+                if (i < cuts) cache.remainingMeshes[i] = SaveMesh(Stage03FilletCutAuthoring.BuildClippedMesh(source, z),
                     meshPath("Fillet_Remaining_" + i.ToString("00")));
             }
             Require(cache.IsValid, "Fillet cache is incomplete.");
