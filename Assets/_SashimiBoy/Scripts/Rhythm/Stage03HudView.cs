@@ -220,8 +220,8 @@ namespace SashimiBoy
                 if(Array.IndexOf(ghostRenderers,renderer)<0)Paint(renderer,color);
             for(int i=0;i<ghostLines.Length;i++)
             {
-                bool show=i<upcomingCount-1&&controller.Run.Phase>=6&&
-                    controller.fillets[controller.Run.Phase-6].CutCount+i+1<12;
+                bool show=i<upcomingCount-1&&controller.Run.CurrentSurface>=0&&
+                    controller.fillets[controller.Run.CurrentSurface].CutCount+i+1<controller.Run.SliceCount;
                 if(ghostLines[i]==null)continue;ghostLines[i].gameObject.SetActive(show);
                 if(show)ghostLines[i].position=CutPoint(i+1);
                 float distance=i/(float)Mathf.Max(1,ghostLines.Length-1);
@@ -232,11 +232,10 @@ namespace SashimiBoy
         }
         private Vector3 CutPoint(int offset)
         {
-            if(controller.Run.Phase<6)return controller.NextWorkContactPoint+Vector3.up*.004f;
-            var surface=controller.fillets[controller.Run.Phase-6];
-            var bounds=surface.cutCache.remainingMeshes[0].bounds;
-            float z=surface.cutCache.cutPositions[Mathf.Clamp(surface.CutCount+offset,0,11)];
-            return surface.meshFilter.transform.TransformPoint(new Vector3(bounds.center.x,bounds.max.y,z))+Vector3.up*.004f;
+            if(controller.Run.CurrentSurface<0)return controller.NextWorkContactPoint+Vector3.up*.004f;
+            var surface=controller.fillets[controller.Run.CurrentSurface];
+            int index = Mathf.Clamp(surface.CutCount + offset, 0, surface.CutsPerFillet-1);
+            return surface.ContactAt(index) + Vector3.up * .004f;
         }
         private void PoseBracket(Transform left,Transform right,float approach,float multiplier)
         {

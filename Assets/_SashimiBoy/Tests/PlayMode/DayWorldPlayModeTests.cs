@@ -385,14 +385,14 @@ namespace SashimiBoy.Tests
             Assert.That(Call(Find("SimpleTopDownPlayerController"),"get_InputEnabled"),Is.EqualTo(false));
             Assert.That(Cursor.lockState,Is.EqualTo(CursorLockMode.None));
             var continueStage=(Button)Field(complete,"continueButton");
-            if(clearedDay==3)
+            if(clearedDay==7)
             {
                 Assert.That(continueStage.interactable,Is.False);
                 Assert.That(continueStage.GetComponentInChildren<Text>().text,Is.EqualTo("다음 스테이지 준비 중"));
                 string unchanged=JsonUtility.ToJson(Current);
                 continueStage.onClick.Invoke();
                 Assert.That(JsonUtility.ToJson(Current),Is.EqualTo(unchanged));
-                Assert.That(Field(Progress,"pendingStageClear"),Is.EqualTo(3));
+                Assert.That(Field(Progress,"pendingStageClear"),Is.EqualTo(7));
                 Assert.That(Call(flow,"get_Busy"),Is.EqualTo(true));
                 Assert.That(EventSystem.current.currentSelectedGameObject,Is.EqualTo(((Button)Field(complete,"saveAndExitButton")).gameObject));
                 RoundTrip();
@@ -828,7 +828,9 @@ namespace SashimiBoy.Tests
             Assert.That(Beat,Is.EqualTo("AfterWorkConversation"));Capture("stage2-visual-complete-plate");
         }
 
-        [UnityTest]
+        // The real-time song alone has a 165 s guard. Allow the failed run, retry,
+        // saves and world transitions their own time. Keep each scene's 25 s guard.
+        [UnityTest, Timeout(240000)]
         public IEnumerator Stage2_RealDsp_FailureReturnRetry_Clear_ThenDay2PurchasePracticeAndSleep()
         {
             yield return Day2Ready();var timing=Find("Stage01SalmonTimingScaffold");

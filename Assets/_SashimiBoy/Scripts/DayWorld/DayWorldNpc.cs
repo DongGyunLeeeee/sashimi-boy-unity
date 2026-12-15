@@ -24,8 +24,9 @@ namespace SashimiBoy
         private Vector3 conversationPosition;
         private Quaternion conversationRotation;
         private float flinchPitch;
-        public string Prompt => displayName + "와 대화";
-        public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId);
+        public string Prompt => displayName + (npcId == "seojin" ? "과 대화" : "와 대화");
+        public bool IsAvailable => DayWorldFlow.Active && DayWorldRules.NpcAvailable(SaveManager.Instance.Current, day, npcId) &&
+            DayWorldRules.NpcSceneAvailable(SaveManager.Instance.Current, npcId, gameObject.scene.name);
 
         public void Interact(GameObject actor)
         {
@@ -33,6 +34,21 @@ namespace SashimiBoy
             var save = SaveManager.Instance.Current;
             if (!DayWorldRules.NpcAvailable(save, day, npcId))
             { DayWorldFlow.Instance.Notice(DayWorldRules.Objective(save)); return; }
+            BeginConversation(actor, save.dayWorld.day, save.dayWorld.beat);
+        }
+
+        private void BeginConversation(GameObject actor, int storyDay, DayWorldBeat storyBeat)
+        {
+            var lines = DayWorldScenario.LinesForNpc(storyDay, storyBeat, npcId);
+            if (lines.Length == 0) return;
+
+            if (npcId == "seojin" && faceAnchor == null)
+            {
+                // Keep the current camera at the counter. The regular runner
+                // handles the input lock, Esc cancellation and re-entry.
+                PlayConversation(lines);
+                return;
+            }
             playerRig = actor.GetComponent<KevinFirstPersonCameraRig>();
             view = playerRig != null ? playerRig.controlledCamera : Camera.main;
             if (view == null || faceAnchor == null) return;
@@ -56,13 +72,16 @@ namespace SashimiBoy
             }
             view.transform.SetPositionAndRotation(conversationPosition, conversationRotation);
             view.fieldOfView = 45f;
+            PlayConversation(lines);
+        }
+        private void PlayConversation(DialogueLine[] lines)
+        {
             inConversation = true;
             if (motorcycle != null) motorcycleRestPosition = motorcycle.localPosition;
             runner.OnDialogueFinished += Finished;
             runner.OnDialogueCancelled += Cancelled;
             runner.OnLineShown += LineShown;
-            string encounterId = save.dayWorld.day == 3 && npcId == "cheolsu" ? "cheolsu_day3" : npcId;
-            runner.Play(DayWorldScenario.Lines(encounterId));
+            runner.Play(lines);
         }
         private bool TryConversationPosition(GameObject actor, KevinBodyRig body, out Vector3 position)
         {
@@ -107,6 +126,12 @@ namespace SashimiBoy
             if (line.actionId == "motorcycle_stop" && motorcycle != null) StartCoroutine(StopMotorcycle());
             else if (line.actionId == "kevin_flinch") StartCoroutine(Flinch());
             else if (line.actionId == "handshake") StartCoroutine(HandshakeBeat(line.text));
+            else if (line.actionId == "kevin_quiet" || line.actionId == "motorcycle_depart" ||
+                line.actionId == "jaehoon_enters" || line.actionId == "jaehoon_suit" ||
+                line.actionId == "jaehoon_eye_contact" || line.actionId == "jaehoon_menu" ||
+                line.actionId == "cheolsu_glass" || line.actionId == "kevin_looks_at_cheolsu" ||
+                line.actionId == "jaehoon_pause")
+                DayWorldFlow.Instance?.Notice(line.text);
         }
         private IEnumerator HandshakeBeat(string caption)
         {
