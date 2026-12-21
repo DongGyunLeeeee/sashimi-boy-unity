@@ -15,8 +15,9 @@ namespace SashimiBoy
         public Material capMaterial;
         public float[] cutPositions = Array.Empty<float>();
 
-        // Only the four yellowtail portions use shorter caches. No added serialized fields.
-        public int CutCount => modelRole != null && modelRole.StartsWith("Yellowtail_", StringComparison.Ordinal)
+        // Each four-portion dish shares the same 24 plate slots.
+        public int CutCount => modelRole != null && (modelRole.StartsWith("Yellowtail_", StringComparison.Ordinal) ||
+            modelRole.StartsWith("ConvictGrouper_", StringComparison.Ordinal))
             ? 6 : ApprovedCutsPerFillet;
         public bool IsValid
         {

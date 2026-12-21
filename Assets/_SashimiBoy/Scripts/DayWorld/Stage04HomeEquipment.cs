@@ -18,6 +18,7 @@ namespace SashimiBoy
             BindDisplayStation(director, template, EquipmentId.MonitoringHeadphones, 5, day);
             BindDisplayStation(director, template, EquipmentId.AudioInterface, 6, day);
             BindDisplayStation(director, template, EquipmentId.XlrCable, 7, day);
+            BindDisplayStation(director, template, EquipmentId.MicStand, 8, day);
             if (!showMidi || existing != null) return;
             var slot = director.transform.Find("HomeEquipmentSlots/Slot_04");
             if (template == null || slot == null) return;

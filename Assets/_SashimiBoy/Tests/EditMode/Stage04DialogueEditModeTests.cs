@@ -82,9 +82,9 @@ namespace SashimiBoy.Tests
 
         [TestCase(-1)]
         [TestCase(0)]
-        // The playable sequence currently ends at Day7. Day8 is the first
-        // future day and must not expose even the new counter conversations.
-        [TestCase(8)]
+        // No future route, including the next counter visit, is playable.
+        [TestCase(9)]
+        [TestCase(10)]
         [TestCase(int.MaxValue)]
         public void UnsupportedDays_DoNotAssignFutureOrLegacyEncounters(int day)
         {

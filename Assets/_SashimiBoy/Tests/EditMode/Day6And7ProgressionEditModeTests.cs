@@ -162,6 +162,9 @@ namespace SashimiBoy.Tests
         [TestCase(7, "seongho", "FishShopDialogue")]
         [TestCase(7, "jaehoon", "Street")]
         [TestCase(7, "seojin", "EquipmentShop")]
+        [TestCase(8, "junseok", "Street")]
+        [TestCase(8, "cheolsu", "FishShopDialogue")]
+        [TestCase(8, "seojin", "EquipmentShop")]
         public void EachScheduledNpc_HasOnlyOneVenue(int day, string npc, string scene)
         {
             var save = RuntimeReflection.InvokeStatic("SashimiBoy.SaveData", "CreateNew");
@@ -173,6 +176,7 @@ namespace SashimiBoy.Tests
 
         [TestCase(6, "cheolsu", "seojin", "misuk")]
         [TestCase(7, "seongho", "jaehoon", "seojin")]
+        [TestCase(8, "junseok", "cheolsu", "seojin")]
         public void MissingConversation_BlocksEarlyPurchaseOrSkippingPractice(int day, string first, string second, string third)
         {
             var save = RuntimeReflection.InvokeStatic("SashimiBoy.SaveData", "CreateNew");

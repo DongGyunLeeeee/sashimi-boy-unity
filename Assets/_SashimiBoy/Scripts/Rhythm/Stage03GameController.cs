@@ -28,7 +28,7 @@ namespace SashimiBoy
         private int LateStage => chart is LateStageChart late ? late.stageNumber : 0;
         public bool IsMullet => chart is Stage04Chart;
         public bool IsMackerel => chart is Stage05Chart;
-        public string FishDisplayName => LateStage == 6 ? "방어" : LateStage == 7 ? "줄가자미" : IsMackerel ? "고등어" : IsMullet ? "숭어" : "가자미";
+        public string FishDisplayName => LateStage == 6 ? "방어" : LateStage == 7 ? "줄가자미" : LateStage == 8 ? "능성어" : IsMackerel ? "고등어" : IsMullet ? "숭어" : "가자미";
         public Stage03RunState Run {get;}=new Stage03RunState();
         public int Score {get;private set;}
         public int Combo {get;private set;}
@@ -357,6 +357,7 @@ namespace SashimiBoy
         private void PreparePhase()
         {
             SetSurfacesEnabled(false);
+            cooking.PeelFlat = LateStage == 8 && (Run.Phase == 3 || Run.Phase == 4);
             if(Run.CurrentSurface>=0)
             {
                 int index=Run.CurrentSurface;
@@ -492,10 +493,13 @@ namespace SashimiBoy
                     GameFlowManager.Instance.CompleteStage(new StageClearPayload
                     {
                         stageId=LateStage==6 ? SashimiBoyConstants.StageIds.Yellowtail :
-                            LateStage==7 ? SashimiBoyConstants.StageIds.RoughscaleSole : IsMackerel ? SashimiBoyConstants.StageIds.Mackerel : IsMullet ? SashimiBoyConstants.StageIds.Mullet : SashimiBoyConstants.StageIds.Sole,
+                            LateStage==7 ? SashimiBoyConstants.StageIds.RoughscaleSole :
+                            LateStage==8 ? SashimiBoyConstants.StageIds.ConvictGrouper : IsMackerel ? SashimiBoyConstants.StageIds.Mackerel : IsMullet ? SashimiBoyConstants.StageIds.Mullet : SashimiBoyConstants.StageIds.Sole,
                         nextStageId=LateStage==6 ? SashimiBoyConstants.StageIds.RoughscaleSole :
-                            LateStage==7 ? SashimiBoyConstants.StageIds.ConvictGrouper : IsMackerel ? SashimiBoyConstants.StageIds.Yellowtail : IsMullet ? SashimiBoyConstants.StageIds.Mackerel : SashimiBoyConstants.StageIds.Mullet,
-                        fishType=LateStage==6 ? FishType.Yellowtail : LateStage==7 ? FishType.RoughscaleSole : IsMackerel ? FishType.Mackerel : IsMullet ? FishType.Mullet : FishType.Sole,
+                            LateStage==7 ? SashimiBoyConstants.StageIds.ConvictGrouper :
+                            LateStage==8 ? SashimiBoyConstants.StageIds.Tuna : IsMackerel ? SashimiBoyConstants.StageIds.Yellowtail : IsMullet ? SashimiBoyConstants.StageIds.Mackerel : SashimiBoyConstants.StageIds.Mullet,
+                        fishType=LateStage==6 ? FishType.Yellowtail : LateStage==7 ? FishType.RoughscaleSole :
+                            LateStage==8 ? FishType.ConvictGrouper : IsMackerel ? FishType.Mackerel : IsMullet ? FishType.Mullet : FishType.Sole,
                         rewardPlates=1,accuracy01=Accuracy01,yield01=1,score=Score,allNasty=false
                     });
                     clearApplied=!DayWorldFlow.Active||manager.Current.dayWorld.beat!=before;

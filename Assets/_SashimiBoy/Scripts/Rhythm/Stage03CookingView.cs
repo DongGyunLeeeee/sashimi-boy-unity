@@ -46,6 +46,9 @@ namespace SashimiBoy
         public void SetWorkPoint(Vector3 value) {workPoint=value;ready=true;}
         public void SetSupportPoint(Vector3 value) {supportPoint=value;hasSupportPoint=true;}
         public void ClearSupportPoint() {hasSupportPoint=false;}
+        // The grouper's two skinning passes draw a laid-down blade. Rotate
+        // around its length before anchoring the edge to the measured surface.
+        internal bool PeelFlat { get; set; }
         public bool IsStriking=>motionActive;
         public bool MotionPaused=>motionPaused;
         public bool ContactDelivered=>contactDelivered;
@@ -118,6 +121,8 @@ namespace SashimiBoy
             // Pitch follows the selected blade facing too: a reversed draw
             // must not press the hilt (and Kevin's wrist) below the cut plane.
             knifeRoot.rotation=motionActive?Quaternion.AngleAxis(tilt,Vector3.Cross(Vector3.up,bladeForward))*strokeRotation:strokeRotation;
+            if (PeelFlat)
+                knifeRoot.rotation *= Quaternion.AngleAxis(82f, Vector3.forward);
             Vector3 target=motionActive?strokePoint+sweepAxis*offset.x+Vector3.up*offset.y:workPoint+Vector3.up*.035f;
             if(motionActive&&motionPhase==3)target=strokePoint+Vector3.up*.16f; // Knife stays clear while the fish rolls.
             if(motionActive&&motionPhase==8)target+=Vector3.up*.07f; // Finishing beats keep the edge above the completed work.

@@ -15,8 +15,13 @@ namespace SashimiBoy.Tests
         private const string Authoring = "SashimiBoy.EditorTools.LateStageChartAuthoring";
         private const string Data = "Assets/_SashimiBoy/Data/Generated/";
         private static string Analysis(int stage) => File.ReadAllText($"Docs/Development/STAGE0{stage}_RHYTHM_ANALYSIS.json");
-        private static string Music(int stage) => "Assets/_SashimiBoy/Audio/Music/" + (stage == 6
-            ? "Stage_06_Yellowtail/yellowtail.wav" : "Stage_07_RoughscaleSole/RoughscaleSole.wav");
+        private static string Music(int stage) => "Assets/_SashimiBoy/Audio/Music/" + (stage switch
+        {
+            6 => "Stage_06_Yellowtail/yellowtail.wav",
+            7 => "Stage_07_RoughscaleSole/RoughscaleSole.wav",
+            8 => "Stage_08_ConvictGrouper/ConvictGrouper.wav",
+            _ => throw new ArgumentOutOfRangeException(nameof(stage))
+        });
         private static string Generated(int stage) => $"{Data}Stage0{stage}PlayableChart.asset";
         private static object Field(object obj, string name) => RuntimeReflection.GetField(obj, name);
         private static IList Sections(object chart) => (IList)Field(chart, "phases");
@@ -38,6 +43,8 @@ namespace SashimiBoy.Tests
             "c3823cf7fb16442a7f68d24f3789e705ff9c79dedafddb43986133b91e18d92a")]
         [TestCase(7, 33529360, 174560, 107.95f, "RoughscaleSole", "STAGE_07_ROUGHSCALE_SOLE",
             "0365268fb9402c70186fa915e598c8fa4a06593e8e46beabf73affd1306c4587")]
+        [TestCase(8, 33206800, 172880, 96.45f, "ConvictGrouper", "STAGE_08_CONVICT_GROUPER",
+            "c8c1224927fa4fa18a4d87a863318df802b5f9b0e71af4ff693ca10f0f745f70")]
         public void FullRecordingAndCatalogMatchCompiledChart(int stage, int bytes, int ms, float bpm,
             string fish, string id, string sha256)
         {
@@ -59,7 +66,7 @@ namespace SashimiBoy.Tests
                 Assert.That(Field(saved, "beatTimesMs"), Is.EqualTo(Field(compiled, "beatTimesMs")));
                 var expected = Sections(compiled);
                 var actual = Sections(saved);
-                Assert.That(actual.Count, Is.EqualTo(14));
+                Assert.That(actual.Count, Is.EqualTo(stage == 8 ? 11 : 14));
                 for (int i = 0; i < actual.Count; i++)
                 {
                     Assert.That(Notes(actual[i]), Is.EqualTo(Notes(expected[i])));
@@ -81,6 +88,7 @@ namespace SashimiBoy.Tests
 
         [TestCase(6, 393, 168600, 165185, 385, 1850)]
         [TestCase(7, 314, 174560, 170965, 500, 1645)]
+        [TestCase(8, 277, 172880, 169610, 600, 2005)]
         public void PulsesAndOnsetsCoverEverySectionAndContinueThroughSwaps(int stage, int beatCount,
             int duration, int lastNote, int minimumInterval, int minimumTransition)
         {
@@ -92,14 +100,19 @@ namespace SashimiBoy.Tests
             for (int i = 1; i < beats.Length; i++)
             {
                 double gap = beats[i] - beats[i - 1];
-                Assert.That(gap, Is.InRange(stage == 6 ? 420d : 530d, stage == 6 ? 440d : 570d));
+                if (stage == 8) Assert.That(gap, Is.InRange(615d, 650d));
+                else Assert.That(gap, Is.InRange(stage == 6 ? 420d : 530d, stage == 6 ? 440d : 570d));
                 double half = beats[i - 1] + gap * .5d;
                 Assert.That((float)RuntimeReflection.Invoke(chart, "BeatPhase01", half), Is.EqualTo(.5f).Within(.00001f));
             }
 
-            var counts = stage == 6
-                ? new[] { 12, 14, 13, 13, 13, 14, 14, 15, 14, 13, 8, 8, 8, 8 }
-                : new[] { 9, 15, 17, 20, 20, 2, 1, 2, 14, 16, 16, 10, 10, 17 };
+            var counts = stage switch
+            {
+                6 => new[] { 12, 14, 13, 13, 13, 14, 14, 15, 14, 13, 8, 8, 8, 8 },
+                7 => new[] { 9, 15, 17, 20, 20, 2, 1, 2, 14, 16, 16, 10, 10, 17 },
+                8 => new[] { 20, 15, 23, 20, 20, 17, 15, 8, 8, 8, 8 },
+                _ => throw new ArgumentOutOfRangeException(nameof(stage))
+            };
             double previous = 0, deadline = 0;
             var sections = Sections(chart);
             Assert.That(sections.Count, Is.EqualTo(counts.Length));
@@ -126,6 +139,7 @@ namespace SashimiBoy.Tests
 
         [TestCase(6)]
         [TestCase(7)]
+        [TestCase(8)]
         public void ExactQuotaWorksButOneHitShortStopsEverySectionIncludingMincing(int stage)
         {
             var sections = Sections(Saved(stage));
@@ -159,11 +173,39 @@ namespace SashimiBoy.Tests
                     }
                     Assert.That(Try("TryAdvance"), Is.True);
                     Assert.That(Read("Turned"), Is.EqualTo(stage == 7 && i >= 6));
-                    Assert.That(Read("Completed"), Is.EqualTo(i == 13));
+                    Assert.That(Read("Completed"), Is.EqualTo(i == counts.Length - 1));
                     if (stage == 7 && i >= 10) Assert.That(Read("TotalSlices"), Is.EqualTo(24));
                 }
             }
-            Assert.That(Read("Slices"), Is.EqualTo(stage == 6 ? new[] { 6, 6, 6, 6 } : new[] { 12, 12 }));
+            Assert.That(Read("Slices"), Is.EqualTo(stage == 7 ? new[] { 12, 12 } : new[] { 6, 6, 6, 6 }));
+        }
+
+        [Test]
+        public void GrouperKeepsJudgingAfterQuotaWithoutOverfillingThePlate()
+        {
+            var sections = Sections(Saved(8));
+            var counts = sections.Cast<object>().Select(s => Notes(s).Length).ToArray();
+            var run = Activator.CreateInstance(RuntimeReflection.RuntimeType("SashimiBoy.Stage03RunState"));
+            RuntimeReflection.Invoke(run, "ConfigureLateStage", 8, counts);
+            object Read(string name) => run.GetType().GetProperty(name).GetValue(run);
+            bool Try(string action) => (bool)RuntimeReflection.Invoke(run, action);
+            for (int i = 0; i < sections.Count; i++)
+            {
+                int quota = (int)Field(sections[i], "requiredHits");
+                Assert.That(Read("CurrentSurface"), Is.EqualTo(i < 7 ? -1 : i - 7));
+                for (int j = 0; j < quota; j++) Assert.That(Try("TryHit"), Is.True);
+                Assert.That(Read("PhaseSatisfied"), Is.True);
+                Assert.That(Try("TryAdvance"), Is.False);
+                int expected = i < 7 ? 0 : 6 * (i - 6);
+                Assert.That(Read("TotalSlices"), Is.EqualTo(expected));
+                for (int j = quota; j < counts[i]; j++) Assert.That(Try("TryHit"), Is.True);
+                Assert.That(Read("Hits"), Is.EqualTo(counts[i]));
+                Assert.That(Read("TotalSlices"), Is.EqualTo(expected));
+                Assert.That(Try("TryAdvance"), Is.True);
+            }
+            Assert.That(Read("Completed"), Is.True);
+            Assert.That(Try("TryHit"), Is.False);
+            Assert.That(Read("TotalSlices"), Is.EqualTo(24));
         }
 
         [TestCase(6, "note")]
@@ -174,6 +216,11 @@ namespace SashimiBoy.Tests
         [TestCase(7, "deadline")]
         [TestCase(7, "turn")]
         [TestCase(7, "label")]
+        [TestCase(8, "note")]
+        [TestCase(8, "pulse")]
+        [TestCase(8, "quota")]
+        [TestCase(8, "deadline")]
+        [TestCase(8, "label")]
         public void RejectsChangedTimingAndActions(int stage, string defect)
         {
             var chart = Compile(stage, Analysis(stage), AssetDatabase.LoadAssetAtPath<AudioClip>(Music(stage)));
@@ -189,7 +236,7 @@ namespace SashimiBoy.Tests
                     case "pulse": ((double[])Field(chart, "beatTimesMs"))[30] += 1; break;
                     case "deadline": RuntimeReflection.SetField(sections[4], "endTimeMs", Notes(sections[5])[0] - 1249d); break;
                     case "turn": RuntimeReflection.SetField(sections[6], "noteTimesMs", new[] { 87000d, 87500d }); break;
-                    case "label": RuntimeReflection.SetField(sections[12], "label", "척추 다지기"); break;
+                    case "label": RuntimeReflection.SetField(sections[stage == 8 ? 4 : 12], "label", "척추 다지기"); break;
                     default: throw new ArgumentException(defect);
                 }
                 var error = Assert.Throws<TargetInvocationException>(() => RuntimeReflection.Invoke(chart, "Validate"));
@@ -200,6 +247,8 @@ namespace SashimiBoy.Tests
 
         [TestCase(6, 7)]
         [TestCase(7, 6)]
+        [TestCase(8, 7)]
+        [TestCase(6, 8)]
         public void SourceAndAnalysisCannotBeInterchanged(int stage, int other)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Music(stage));

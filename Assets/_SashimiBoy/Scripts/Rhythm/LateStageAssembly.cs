@@ -26,6 +26,8 @@ namespace SashimiBoy
         public Stage03FilletSurface[] portions;
         public GameObject[] servings;
         public LineRenderer wire;
+        public Transform scaler;
+        public Vector3 scalerGrip, scalerContact;
         public LineRenderer[] incisions;
 
         public bool Moving => transfers.Count != 0;
@@ -52,8 +54,9 @@ namespace SashimiBoy
 
         public void ResetForRun(Stage03CookingView view)
         {
-            if (steps.Length != LateStageChart.SectionCount || portions.Length != (stageNumber == 6 ? 4 : 2) ||
-                servings.Length != (stageNumber == 6 ? 5 : 2))
+            if (steps.Length != LateStageChart.SectionCountFor(stageNumber) || portions.Length != (stageNumber == 7 ? 2 : 4) ||
+                servings.Length != (stageNumber == 6 ? 5 : stageNumber == 7 ? 2 : 1) ||
+                (stageNumber == 8 && (!scaler || (scalerContact - scalerGrip).sqrMagnitude < .001f)))
                 throw new InvalidOperationException("Incomplete multi-part workstation.");
             cook = view;
             transfers.Clear();
@@ -76,14 +79,14 @@ namespace SashimiBoy
             var first = steps[0].target;
             first.localPosition = OnBoard(first, Vector3.zero);
             first.gameObject.SetActive(true);
-            if (wire != null)
+            if (wire != null || scaler != null)
             {
                 if (tool == null)
                 {
                     tool = cook.knifeRoot.GetComponentsInChildren<Renderer>(true);
                     hidden = Array.ConvertAll(tool, item => item.forceRenderingOff);
                 }
-                ShowWire(true);
+                ShowPreparationTool(true);
             }
 
             // Shuffle complete sets so each plate contains every supplied slice,
@@ -117,18 +120,37 @@ namespace SashimiBoy
         public Vector3 SurfacePoint(Stage03FilletSurface surface, int cut)
         {
             int index = Array.IndexOf(portions, surface);
-            int section = (stageNumber == 6 ? 10 : 9) + index;
+            int section = Stage03RunState.FirstSliceFor(stageNumber) + index;
             return surface.meshFilter.transform.TransformPoint(steps[section].contacts[cut]);
         }
 
-        private void ShowWire(bool value)
+        private void ShowPreparationTool(bool value)
         {
-            wire.enabled = value;
+            if (wire) wire.enabled = value;
+            if (scaler)
+            {
+                scaler.gameObject.SetActive(value);
+                if (value) PoseScaler();
+            }
             for (int i=0;i<tool.Length;i++) tool[i].forceRenderingOff = value || hidden[i];
+        }
+
+        // Match the real handle and tooth anchors to the same hand and
+        // contact markers that drive the knife. The mesh stays uniformly scaled.
+        private void PoseScaler()
+        {
+            Vector3 reach = cook.contact.position - cook.grip.position;
+            Vector3 axis = scalerContact - scalerGrip;
+            if (reach.sqrMagnitude < .00001f) return;
+            scaler.rotation = Quaternion.LookRotation(reach, Vector3.up) *
+                Quaternion.Inverse(Quaternion.LookRotation(axis, Vector3.up));
+            scaler.localScale = Vector3.one * (reach.magnitude / (axis.magnitude * transform.lossyScale.x));
+            scaler.position += cook.contact.position - scaler.TransformPoint(scalerContact);
         }
 
         private void LateUpdate()
         {
+            if (scaler && scaler.gameObject.activeSelf && cook) PoseScaler();
             if (wire == null || !wire.enabled || cook == null) return;
             Vector3 from = cook.grip.position;
             Vector3 at = Contact(0, 0);
@@ -143,12 +165,13 @@ namespace SashimiBoy
 
         private void OnDisable()
         {
-            if (wire != null && tool != null)
+            if ((wire || scaler) && tool != null)
                 for (int i=0; i<tool.Length; i++) if (tool[i]) tool[i].forceRenderingOff = hidden[i];
         }
 
         public void Strike(int section, int ordinal, int quota)
         {
+            if (stageNumber == 8 && section == 0) PoseScaler();
             if (stageNumber == 6 && section == 0)
                 insertion = Mathf.Clamp01((ordinal + 1f) / quota);
             if (stageNumber != 7) return;
@@ -190,6 +213,15 @@ namespace SashimiBoy
         private Vector3 Storage(Transform item)
         {
             int next = Array.FindIndex(steps, CompletedSteps, s => s.target == item);
+            if (stageNumber == 8)
+            {
+                // Keep the two whole fillets apart. Park their halves in a
+                // separate row until the next one slides onto the cutting line.
+                if (next == 4 || next == 6) return new Vector3(-.225f, 0, 0);
+                if (next == 5) return new Vector3(.225f, 0, 0);
+                float side = next < 9 ? 1f : -1f;
+                return new Vector3(side * (next % 2 == 0 ? .285f : .175f), 0, 0);
+            }
             if (stageNumber == 6)
             {
                 if (next == 5 || next == 7) return new Vector3(-.255f, 0, 0);
@@ -207,7 +239,7 @@ namespace SashimiBoy
             Step step = steps[section];
             CompletedSteps++;
             elapsed = 0;
-            if (stageNumber == 6 && section == 0) ShowWire(false);
+            if (section == 0 && (wire || scaler)) ShowPreparationTool(false);
             if (stageNumber == 7 && section == LateStageChart.SoleTurnPhase)
             {
                 Move(step.target, OnBoard(step.target, Vector3.zero, true), flip:true);

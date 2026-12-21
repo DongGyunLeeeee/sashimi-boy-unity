@@ -78,7 +78,8 @@ namespace SashimiBoy
         public const string StageFiveScene = "Stage05_Mackerel";
         public const string StageSixScene = "Stage06_Yellowtail";
         public const string StageSevenScene = "Stage07_RoughscaleSole";
-        public const int LastPlayableDay = 7;
+        public const string StageEightScene = "Stage08_ConvictGrouper";
+        public const int LastPlayableDay = 8;
         public static bool Active(SaveData save) => save != null && save.dayWorld != null && save.dayWorld.active;
         public static string StageId(SaveData save) => save.dayWorld.day switch
         {
@@ -89,6 +90,7 @@ namespace SashimiBoy
             5 => SashimiBoyConstants.StageIds.Mackerel,
             6 => SashimiBoyConstants.StageIds.Yellowtail,
             7 => SashimiBoyConstants.StageIds.RoughscaleSole,
+            8 => SashimiBoyConstants.StageIds.ConvictGrouper,
             _ => ""
         };
         public static string StageScene(SaveData save) => save.dayWorld.day switch
@@ -100,13 +102,14 @@ namespace SashimiBoy
             5 => StageFiveScene,
             6 => StageSixScene,
             7 => StageSevenScene,
+            8 => StageEightScene,
             _ => ""
         };
         public static EquipmentId Equipment(SaveData save) => ContentDefaults.FindStage(StageId(save)).rewardEquipment;
         public static string RequiredNpc(SaveData save)
         {
             var progress = save.dayWorld;
-            if (progress.day == 6 || progress.day == 7)
+            if (progress.day is 6 or 7 or 8)
             {
                 var done = progress.completedDialogues;
                 return (progress.day, progress.beat) switch
@@ -118,6 +121,9 @@ namespace SashimiBoy
                     (7, DayWorldBeat.Work) when !done.Contains("7:seongho") => "seongho",
                     (7, DayWorldBeat.EveningConversation) when done.Contains("7:seongho") => "jaehoon",
                     (7, DayWorldBeat.ShopConversation) when done.Contains("7:jaehoon") => "seojin",
+                    (8, DayWorldBeat.MorningConversation) => "junseok",
+                    (8, DayWorldBeat.AfterWorkConversation) when done.Contains("8:junseok") => "cheolsu",
+                    (8, DayWorldBeat.ShopConversation) when done.Contains("8:junseok") && done.Contains("8:cheolsu") => "seojin",
                     _ => ""
                 };
             }
@@ -144,17 +150,18 @@ namespace SashimiBoy
             (save.dayWorld.day == day || save.dayWorld.day == 3 && day == 1 && npcId == "cheolsu" ||
              save.dayWorld.day == 4 && (day == 2 && (npcId == "seongho" || npcId == "minjae") || day == 1 && npcId == "misuk") ||
              save.dayWorld.day == 6 && day == 1 && (npcId == "cheolsu" || npcId == "misuk") ||
-             save.dayWorld.day == 7 && (day == 2 && npcId == "seongho" || day == 3 && npcId == "jaehoon")) &&
+             save.dayWorld.day == 7 && (day == 2 && npcId == "seongho" || day == 3 && npcId == "jaehoon") ||
+             save.dayWorld.day == 8 && (day == 3 && npcId == "junseok" || day == 1 && npcId == "cheolsu")) &&
             !string.IsNullOrEmpty(npcId) && RequiredNpc(save) == npcId &&
             !save.dayWorld.completedDialogues.Contains(save.dayWorld.day + ":" + npcId);
         public static bool NpcSceneAvailable(SaveData save, string npcId, string scene)
         {
             if (!Active(save)) return true;
-            if (save.dayWorld.day == 6 || save.dayWorld.day == 7)
+            if (save.dayWorld.day is 6 or 7 or 8)
                 return (save.dayWorld.day, npcId) switch
                 {
-                    (6, "cheolsu") or (7, "seongho") => scene == SashimiBoyConstants.Scenes.FishShopDialogue,
-                    (6, "misuk") or (7, "jaehoon") => scene == SashimiBoyConstants.Scenes.Street,
+                    (6, "cheolsu") or (7, "seongho") or (8, "cheolsu") => scene == SashimiBoyConstants.Scenes.FishShopDialogue,
+                    (6, "misuk") or (7, "jaehoon") or (8, "junseok") => scene == SashimiBoyConstants.Scenes.Street,
                     (_, "seojin") => scene == SashimiBoyConstants.Scenes.EquipmentShop,
                     _ => false
                 };
@@ -190,6 +197,7 @@ namespace SashimiBoy
                 5 => done.Contains("5:jaehoon") && done.Contains("5:junseok"),
                 6 => done.Contains("6:cheolsu") && done.Contains("6:seojin") && done.Contains("6:misuk"),
                 7 => done.Contains("7:seongho") && done.Contains("7:jaehoon") && done.Contains("7:seojin"),
+                8 => done.Contains("8:junseok") && done.Contains("8:cheolsu") && done.Contains("8:seojin"),
                 _ => true
             };
         }
@@ -201,6 +209,8 @@ namespace SashimiBoy
             if (save.dayWorld.day == 6) return save.dayWorld.completedDialogues.Contains("6:cheolsu");
             if (save.dayWorld.day == 7) return save.dayWorld.completedDialogues.Contains("7:seongho") &&
                 save.dayWorld.completedDialogues.Contains("7:jaehoon");
+            if (save.dayWorld.day == 8) return save.dayWorld.completedDialogues.Contains("8:junseok") &&
+                save.dayWorld.completedDialogues.Contains("8:cheolsu");
             var beat = save.dayWorld.beat;
             return beat != DayWorldBeat.AfterWorkConversation && beat != DayWorldBeat.EveningConversation &&
                 beat != DayWorldBeat.Purchase && beat != DayWorldBeat.Placement &&
@@ -210,7 +220,7 @@ namespace SashimiBoy
         public static bool Wake(SaveData save)
         {
             if (!Active(save) || save.dayWorld.beat != DayWorldBeat.Wake) return false;
-            save.dayWorld.beat = save.dayWorld.day >= 4 ? DayWorldBeat.Work : DayWorldBeat.MorningConversation;
+            save.dayWorld.beat = save.dayWorld.day is >= 4 and <= 7 ? DayWorldBeat.Work : DayWorldBeat.MorningConversation;
             return true;
         }
         public static bool FinishDialogue(SaveData save, string npcId)
@@ -221,7 +231,7 @@ namespace SashimiBoy
             save.dayWorld.completedDialogues.Add(id);
             if (save.dayWorld.beat == DayWorldBeat.MorningConversation || save.dayWorld.beat == DayWorldBeat.Work)
                 save.dayWorld.beat = DayWorldBeat.Work;
-            else if (save.dayWorld.day == 6 && save.dayWorld.beat == DayWorldBeat.AfterWorkConversation ||
+            else if ((save.dayWorld.day is 6 or 8) && save.dayWorld.beat == DayWorldBeat.AfterWorkConversation ||
                      save.dayWorld.day == 7 && save.dayWorld.beat == DayWorldBeat.EveningConversation)
                 save.dayWorld.beat = DayWorldBeat.ShopConversation;
             else if (save.dayWorld.day == 5 && save.dayWorld.beat == DayWorldBeat.AfterWorkConversation)
@@ -242,6 +252,7 @@ namespace SashimiBoy
         }
         public static bool CanStart(SaveData save, string stageId) => !Active(save) ||
             (save.dayWorld.beat == DayWorldBeat.Work && StageId(save) == stageId && save.IsStageUnlocked(stageId) &&
+             (save.dayWorld.day != 8 || save.dayWorld.completedDialogues.Contains("8:junseok")) &&
              string.IsNullOrEmpty(RequiredNpc(save)));
         public static bool CanRecordClear(SaveData save, string stageId) => CanStart(save, stageId);
         public static void RecordClear(SaveData save, string stageId)
@@ -304,6 +315,7 @@ namespace SashimiBoy
             {
                 case DayWorldBeat.Wake: return "새로운 하루를 시작합니다";
                 case DayWorldBeat.MorningConversation: return save.dayWorld.day == 1 ? "집 앞에서 미숙과 대화하기" : save.dayWorld.day == 2 ? "출근길에서 성호와 대화하기" : "출근길에서 준석과 대화하기";
+                case DayWorldBeat.Work when save.dayWorld.day == 8: return "횟집에서 능성어 손질을 마치기";
                 case DayWorldBeat.Work when save.dayWorld.day == 6: return "횟집에서 방어 손질을 마치기";
                 case DayWorldBeat.Work when save.dayWorld.day == 7:
                     return RequiredNpc(save) == "seongho" ? "작업을 시작하기 전에 횟집에서 성호와 대화하기" : "횟집에서 줄가자미 손질을 마치기";

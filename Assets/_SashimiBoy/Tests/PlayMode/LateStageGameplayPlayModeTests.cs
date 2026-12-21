@@ -18,7 +18,8 @@ namespace SashimiBoy.Tests
         private float originalScale;
         private bool captured;
         private int stage;
-        private string Id => stage == 6 ? "STAGE_06_YELLOWTAIL" : "STAGE_07_ROUGHSCALE_SOLE";
+        private string Id => stage == 6 ? "STAGE_06_YELLOWTAIL" : stage == 7 ? "STAGE_07_ROUGHSCALE_SOLE" : "STAGE_08_CONVICT_GROUPER";
+        private int Sections => stage == 8 ? 11 : 14;
         private object Current => Get(save, "current");
         private object Progress => Get(Current, "dayWorld");
         private object Run => Call(controller, "get_Run");
@@ -34,7 +35,7 @@ namespace SashimiBoy.Tests
         private int Quota => Value<int>(Run, "RequiredHits");
         private int Slices => Value<int>(controller, "SpawnedSlices");
         private int Plates => (int)Call(Current, "GetPlates", Enum.Parse(RuntimeReflection.RuntimeType("SashimiBoy.FishType"),
-            stage == 6 ? "Yellowtail" : "RoughscaleSole"));
+            stage == 6 ? "Yellowtail" : stage == 7 ? "RoughscaleSole" : "ConvictGrouper"));
 
         private IEnumerator Begin(int number)
         {
@@ -62,13 +63,14 @@ namespace SashimiBoy.Tests
             Set(Progress, "checkpointScene", "FishShopDialogue");
             Set(Progress, "checkpointSpawn", "StageReturn");
             if (stage == 7) ((IList)Get(Progress, "completedDialogues")).Add("7:seongho");
+            if (stage == 8) ((IList)Get(Progress, "completedDialogues")).Add("8:junseok");
             Call(Current, "UnlockStage", Id);
             Call(flow, "SetBusy", false);
             Call(game, "RequestStage", Id);
             Assert.That(Value<string>(game, "PendingStageId"), Is.EqualTo(Id));
             Call(save, "Save");
 
-            string scene = stage == 6 ? "Stage06_Yellowtail" : "Stage07_RoughscaleSole";
+            string scene = stage == 6 ? "Stage06_Yellowtail" : stage == 7 ? "Stage07_RoughscaleSole" : "Stage08_ConvictGrouper";
             Assert.That(Application.CanStreamedLevelBeLoaded(scene), Is.True);
             yield return SceneManager.LoadSceneAsync(scene);
             yield return null;
@@ -76,18 +78,24 @@ namespace SashimiBoy.Tests
             Assert.That(controller, Is.Not.Null);
             Assert.That(Find("DayWorldStageBridge"), Is.Null);
             Assert.That(Get(Parts, "stageNumber"), Is.EqualTo(stage));
-            Assert.That(Value<string>(controller, "FishDisplayName"), Is.EqualTo(stage == 6 ? "방어" : "줄가자미"));
+            Assert.That(Value<string>(controller, "FishDisplayName"), Is.EqualTo(stage == 6 ? "방어" : stage == 7 ? "줄가자미" : "능성어"));
             Assert.That(((AudioSource)Get(Clock, "audioSource")).clip, Is.EqualTo(Get(Get(controller, "chart"), "music")));
             Assert.That(Value<bool>(controller, "Started"), Is.True);
-            Assert.That(((IList)Get(controller, "fillets")).Count, Is.EqualTo(stage == 6 ? 4 : 2));
+            Assert.That(((IList)Get(controller, "fillets")).Count, Is.EqualTo(stage == 7 ? 2 : 4));
             Assert.That(((IList)Get(controller, "plateSlots")).Count, Is.EqualTo(24));
-            string[] targets = stage == 6
+            string[] targets = stage == 8
+                ? new[] { "Whole", "Scaled", "Headless", "Fillet", "FilletB", "SkinlessFillet", "SkinlessFilletB",
+                    "HalfFillet", "HalfFilletB", "HalfFilletC", "HalfFilletD" }
+                : stage == 6
                 ? new[] { "Whole", "Whole", "Whole", "Head", "Jawless", "Headless", "Jaw", "Tailless", "Tailless",
                     "Fillet", "Belly", "Upper", "Lower", "Center" }
                 : new[] { "Whole", "Whole", "Headless", "Tailless", "Skinless", "Finless", "Finless", "Finless",
                     "HeadFillet", "HeadFillet", "TailFillet", "Spine", "RightFin", "LeftFin" };
-            Assert.That(Enumerable.Range(0, 14).Select(i => Target(i).name).ToArray(), Is.EqualTo(targets));
-            string[] transfers = stage == 6
+            Assert.That(Enumerable.Range(0, Sections).Select(i => Target(i).name).ToArray(), Is.EqualTo(targets));
+            string[] transfers = stage == 8
+                ? new[] { "Scaled", "Head Headless", "Spine Fillet FilletB", "Skin SkinlessFillet",
+                    "SkinB SkinlessFilletB", "HalfFillet HalfFilletB", "HalfFilletC HalfFilletD" }
+                : stage == 6
                 ? new[] { "", "Guts1 Guts2", "Head Headless", "Jawless Jaw", "BareHead Cheek Cheek2", "Tailless Tail",
                     "JawMeat", "Spine Ribs", "Skin Fillet", "Belly Upper Lower Center" }
                 : new[] { "Guts1", "Head Headless", "Tailless Tail", "Skinless BellySkin BackSkin",
@@ -123,7 +131,7 @@ namespace SashimiBoy.Tests
         {
             Assert.That(Phase, Is.Zero);
             Assert.That(Value<bool>(Clock, "IsRunning"), Is.True);
-            Assert.That(Value<double>(controller, "NextNoteMs"), Is.EqualTo(stage == 6 ? 3625d : 2930d));
+            Assert.That(Value<double>(controller, "NextNoteMs"), Is.EqualTo(stage == 6 ? 3625d : stage == 7 ? 2930d : 2610d));
             Assert.That(Value<int>(controller, "Score"), Is.Zero);
             Assert.That(Value<int>(controller, "PendingVisualCuts"), Is.Zero);
             Assert.That(Value<int>(Parts, "CompletedSteps"), Is.Zero);
@@ -137,6 +145,14 @@ namespace SashimiBoy.Tests
             foreach (object surface in (IList)Get(controller, "fillets"))
                 Assert.That(Value<int>(surface, "CutCount"), Is.Zero);
             if (stage == 6) Assert.That(((LineRenderer)Get(Parts, "wire")).enabled, Is.True);
+            else if (stage == 8)
+            {
+                AssertVisible((Transform)Get(Parts, "scaler"));
+                var blade = (Transform)Get(Cooking, "knifeRoot");
+                Assert.That(blade.GetComponentsInChildren<Renderer>(true).All(r => r.forceRenderingOff), Is.True);
+                foreach (int phase in Enumerable.Range(1, Sections - 1))
+                    Assert.That(Target(phase).gameObject.activeSelf, Is.False);
+            }
             else
             {
                 Assert.That(((LineRenderer[])Get(Parts, "incisions")).Any(line => line.enabled), Is.False);
@@ -159,10 +175,75 @@ namespace SashimiBoy.Tests
             yield return CompleteSong();
         }
 
+        [UnityTest]
+        public IEnumerator GrouperProcessesBothFilletsAndFourHalvesBeforeOnePlate()
+        {
+            yield return Begin(8);
+            yield return CompleteSong();
+        }
+
+        [UnityTest]
+        public IEnumerator GrouperPausesDuringSkinTransferAndAbortsWithoutReward()
+        {
+            yield return Begin(8);
+            for (int i = 0; i < 3; i++) FinishSection();
+            Hit(Quota);
+            Call(controller, "TickAt", Deadline + 1d);
+            Call(controller, "AdvancePresentation", .15f);
+            var skin = ((Transform[])Get(Step(3), "outputs"))[0];
+            AssertVisible(skin);
+            Vector3 point = skin.position;
+            Call(controller, "TogglePause");
+            double paused = Value<double>(Clock, "SongTimeMs");
+            Call(controller, "AdvancePresentation", 1f);
+            yield return null;
+            Assert.That(skin.position, Is.EqualTo(point));
+            Assert.That(Value<double>(Clock, "SongTimeMs"), Is.EqualTo(paused));
+            Assert.That(Call(controller, "SubmitAt", Deadline + 2d), Is.EqualTo(false));
+            Call(controller, "TogglePause");
+            Call(controller, "AdvancePresentation", 1f);
+            Call(controller, "TickAt", Deadline + 2d);
+            Assert.That(Phase, Is.EqualTo(4));
+            Assert.That(skin.gameObject.activeSelf, Is.False);
+            AssertVisible(Target(4));
+            Call(controller, "TogglePause");
+            Call(controller, "ReturnToShop");
+            float timeout = Time.realtimeSinceStartup + 15f;
+            while (SceneManager.GetActiveScene().name != "FishShopDialogue" && Time.realtimeSinceStartup < timeout)
+                yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("FishShopDialogue"));
+            yield return null;
+            Call(save, "LoadOrCreate");
+            Assert.That(Get(Progress, "beat").ToString(), Is.EqualTo("Work"));
+            Assert.That(Get(Progress, "checkpointScene"), Is.EqualTo("FishShopDialogue"));
+            Assert.That(Plates, Is.Zero);
+            Assert.That(Call(Current, "IsStageCleared", Id), Is.EqualTo(false));
+        }
+
+        [UnityTest]
+        public IEnumerator GrouperFailureDuringScalingPeelingOrFinalHalfRestoresOriginalTools()
+        {
+            yield return Begin(8);
+            foreach (int failed in new[] { 0, 4, 10 })
+            {
+                for (int i = 0; i < failed; i++) FinishSection();
+                Hit(Quota - 1);
+                if (failed == 10) Assert.That(Slices, Is.EqualTo(23));
+                AssertFailedAndRetry();
+            }
+            yield return null;
+            var root = (Transform)Get(controller, "sliceRoot");
+            Assert.That(root.Cast<Transform>().Any(t => t.name.StartsWith("Stage08_Slice_", StringComparison.Ordinal)), Is.False);
+            Call(save, "LoadOrCreate");
+            Assert.That(Plates, Is.Zero);
+            Assert.That(Call(Current, "IsStageCleared", Id), Is.EqualTo(false));
+            Assert.That(Get(Progress, "beat").ToString(), Is.EqualTo("Work"));
+        }
+
         private IEnumerator CompleteSong()
         {
             object start = Get(Clock, "startDspTime");
-            for (int i = 0; i < 14; i++)
+            for (int i = 0; i < Sections; i++)
             {
                 Assert.That(Phase, Is.EqualTo(i));
                 FinishSection(allNotes: true);
@@ -172,15 +253,15 @@ namespace SashimiBoy.Tests
                 Assert.That(Value<bool>(Parts, "BackFacing"), Is.EqualTo(stage == 7 && i >= 6));
                 Assert.That(Value<int>(Parts, "MincedParts"), Is.EqualTo(stage == 7 ? Math.Max(0, i - 10) : 0));
                 if (stage == 7 && i >= 10) Assert.That(Slices, Is.EqualTo(24));
-                Assert.That(Value<bool>(Run, "Completed"), Is.EqualTo(i == 13));
+                Assert.That(Value<bool>(Run, "Completed"), Is.EqualTo(i == Sections - 1));
                 Assert.That(Plates, Is.Zero);
             }
             Assert.That(Value<int>(controller, "MissCount"), Is.Zero);
-            Assert.That(Value<int>(controller, "MaxCombo"), Is.EqualTo(stage == 6 ? 167 : 169));
+            Assert.That(Value<int>(controller, "MaxCombo"), Is.EqualTo(stage == 6 ? 167 : stage == 7 ? 169 : 162));
             Assert.That(Slices, Is.EqualTo(24));
             var spawned = ((IList)Get(controller, "slices")).Cast<GameObject>().ToArray();
             var variants = (GameObject[])Get(Parts, "servings");
-            Assert.That(variants.Length, Is.EqualTo(stage == 6 ? 5 : 2));
+            Assert.That(variants.Length, Is.EqualTo(stage == 6 ? 5 : stage == 7 ? 2 : 1));
             foreach (var slice in spawned) AssertVisible(slice.transform);
             Mesh MeshOf(GameObject go) => go.GetComponentInChildren<MeshFilter>(true).sharedMesh;
             CollectionAssert.AreEquivalent(variants.Select(MeshOf).ToArray(), spawned.Select(MeshOf).Distinct().ToArray());
@@ -189,7 +270,7 @@ namespace SashimiBoy.Tests
             while (!Value<bool>(controller, "ResultShown") && Time.realtimeSinceStartup < timeout) yield return null;
             Assert.That(Value<bool>(controller, "ResultShown"), Is.True);
             Assert.That(Value<bool>(controller, "ClearRecorded"), Is.True);
-            Assert.That(((UnityEngine.UI.Text)Get(controller, "resultText")).text, Does.Contain(stage == 6 ? "철수" : "재훈"));
+            Assert.That(((UnityEngine.UI.Text)Get(controller, "resultText")).text, Does.Contain(stage == 7 ? "재훈" : "철수"));
             Assert.That(Plates, Is.EqualTo(1));
             Call(controller, "ShowResult");
             Assert.That(Plates, Is.EqualTo(1));
@@ -200,9 +281,9 @@ namespace SashimiBoy.Tests
             Assert.That(Plates, Is.EqualTo(1));
             Assert.That(Call(Current, "IsStageCleared", Id), Is.EqualTo(true));
             Assert.That(Get(Progress, "checkpointScene"), Is.EqualTo("FishShopDialogue"));
-            Assert.That(Get(Progress, "beat").ToString(), Is.EqualTo(stage == 6 ? "AfterWorkConversation" : "EveningConversation"));
+            Assert.That(Get(Progress, "beat").ToString(), Is.EqualTo(stage == 7 ? "EveningConversation" : "AfterWorkConversation"));
             Assert.That(RuntimeReflection.InvokeStatic("SashimiBoy.DayWorldRules", "RequiredNpc", Current),
-                Is.EqualTo(stage == 6 ? "cheolsu" : "jaehoon"));
+                Is.EqualTo(stage == 7 ? "jaehoon" : "cheolsu"));
         }
 
         [UnityTest]
@@ -309,6 +390,18 @@ namespace SashimiBoy.Tests
                 var contact = ((Transform)Get(Cooking, "contact")).position;
                 if (motion == 3 || motion == 8) Assert.That(contact.y, Is.GreaterThan(expected.y + .05f));
                 else Assert.That(Vector3.Distance(contact, expected), Is.LessThan(.001f));
+                if (stage == 8 && phase == 0)
+                {
+                    var scaler = (Transform)Get(Parts, "scaler");
+                    Vector3 grip = ((Transform)Get(Cooking, "grip")).position;
+                    Assert.That(Vector3.Distance(scaler.TransformPoint((Vector3)Get(Parts, "scalerGrip")), grip), Is.LessThan(.001f));
+                    Assert.That(Vector3.Distance(scaler.TransformPoint((Vector3)Get(Parts, "scalerContact")), expected), Is.LessThan(.001f));
+                }
+                if (stage == 8 && (phase == 3 || phase == 4))
+                {
+                    var knife = (Transform)Get(Cooking, "knifeRoot");
+                    Assert.That(Mathf.Abs(Vector3.Dot(knife.up, Vector3.up)), Is.LessThan(.25f));
+                }
                 if (scoring)
                 {
                     Assert.That(line.enabled, Is.True);
@@ -336,7 +429,7 @@ namespace SashimiBoy.Tests
             var outputs = (Transform[])Get(step, "outputs");
             var fragments = (Transform[])Get(step, "fragments");
             int owner = Value<int>(Run, "CurrentSurface");
-            int pieces = stage == 6 ? 6 : 12;
+            int pieces = stage == 7 ? 12 : 6;
             bool turn = stage == 7 && phase == 6;
             var pose = target.localRotation;
             AssertVisible(target);
@@ -387,11 +480,22 @@ namespace SashimiBoy.Tests
             Assert.That(Phase, Is.EqualTo(phase + 1));
             Assert.That(Value<bool>(Parts, "Moving"), Is.False);
             if (turn) Assert.That(Quaternion.Angle(pose, target.localRotation), Is.EqualTo(180f).Within(.01f));
-            if (phase < 13) AssertVisible(Target(phase + 1));
+            if (phase < Sections - 1) AssertVisible(Target(phase + 1));
+            if (stage == 8)
+            {
+                Assert.That(((Transform)Get(Parts, "scaler")).gameObject.activeSelf, Is.False);
+                if (phase == 0) AssertVisible((Transform)Get(Cooking, "knifeRoot"));
+                if (phase == 6)
+                {
+                    var halves = Enumerable.Range(7, 4).Select(Target).ToArray();
+                    foreach (var half in halves) AssertVisible(half);
+                    Assert.That(halves.Select(h => h.localPosition).Distinct().Count(), Is.EqualTo(4));
+                }
+            }
             if (!(bool)Get(step, "keepTarget")) Assert.That(target.gameObject.activeSelf, Is.False);
             foreach (var output in outputs)
             {
-                bool retained = Enumerable.Range(phase + 1, 13 - phase).Any(index => Target(index) == output);
+                bool retained = Enumerable.Range(phase + 1, Sections - 1 - phase).Any(index => Target(index) == output);
                 Assert.That(output.gameObject.activeInHierarchy, Is.EqualTo(retained), output.name);
             }
         }

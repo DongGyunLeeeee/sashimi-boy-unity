@@ -174,7 +174,7 @@ namespace SashimiBoy
                     order = 8,
                     fishType = FishType.ConvictGrouper,
                     hiphopGenre = "Glitch Hop / Electro HipHop",
-                    bpm = 112f,
+                    bpm = LateStageChart.ConvictGrouperBpm,
                     requiredPreviousStageId = SashimiBoyConstants.StageIds.RoughscaleSole,
                     nextStageId = SashimiBoyConstants.StageIds.Tuna,
                     rewardEquipment = EquipmentId.MicStand,

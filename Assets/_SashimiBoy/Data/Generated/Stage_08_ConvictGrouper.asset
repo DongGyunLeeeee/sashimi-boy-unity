@@ -17,9 +17,9 @@ MonoBehaviour:
   order: 8
   fishType: 7
   hiphopGenre: Glitch Hop / Electro HipHop
-  bpm: 112
+  bpm: 96.45
   defaultDifficulty: 1
-  sceneName: FishStageTemplate
+  sceneName: Stage08_ConvictGrouper
   requiredPreviousStageId: STAGE_07_ROUGHSCALE_SOLE
   nextStageId: STAGE_09_TUNA
   rewardEquipment: 7

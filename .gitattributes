@@ -79,3 +79,4 @@ Assets/_SashimiBoy/Data/Generated/Stage04PlayableChart.asset.meta whitespace=-bl
 Assets/_SashimiBoy/Art/Generated/Stage05Mackerel/Inputs/*.obj filter=lfs diff=lfs merge=lfs -text
 Assets/_SashimiBoy/Art/Generated/Stage06Yellowtail/Inputs/*.obj filter=lfs diff=lfs merge=lfs -text
 Assets/_SashimiBoy/Art/Generated/Stage07RoughscaleSole/Inputs/*.obj filter=lfs diff=lfs merge=lfs -text
+Assets/_SashimiBoy/Art/Generated/Stage08ConvictGrouper/Inputs/*.obj filter=lfs diff=lfs merge=lfs -text

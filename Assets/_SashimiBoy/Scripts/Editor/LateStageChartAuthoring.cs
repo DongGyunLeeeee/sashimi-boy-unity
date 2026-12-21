@@ -13,6 +13,7 @@ namespace SashimiBoy.EditorTools
         {
             6 => "Yellowtail",
             7 => "RoughscaleSole",
+            8 => "ConvictGrouper",
             _ => throw new ArgumentOutOfRangeException(nameof(stage))
         };
 
@@ -34,7 +35,7 @@ namespace SashimiBoy.EditorTools
         {
             var source = LateStageChart.Source(stage);
             var input = JsonUtility.FromJson<Input>(json);
-            if (input == null || input.issue != 96 || input.stageNumber != stage || input.analysisVersion != 1 ||
+            if (input == null || input.issue != (stage == 8 ? 98 : 96) || input.stageNumber != stage || input.analysisVersion != 1 ||
                 input.sourceSha256 != source.sha256 || input.sourceBytes != source.bytes ||
                 input.sourceDurationMs != source.durationMs || input.bpm != source.bpm ||
                 input.scheduleSha256 != source.schedule || input.tempoMapSha256 != source.beats ||
@@ -70,7 +71,13 @@ namespace SashimiBoy.EditorTools
                     throw new InvalidDataException($"Stage{stage} requires the unchanged original {source.name}.wav.");
 
             var definition = AssetDatabase.LoadAssetAtPath<StageDefinition>($"{Data}Stage_0{stage}_{Fish(stage)}.asset");
-            string id = stage == 6 ? SashimiBoyConstants.StageIds.Yellowtail : SashimiBoyConstants.StageIds.RoughscaleSole;
+            string id = stage switch
+            {
+                6 => SashimiBoyConstants.StageIds.Yellowtail,
+                7 => SashimiBoyConstants.StageIds.RoughscaleSole,
+                8 => SashimiBoyConstants.StageIds.ConvictGrouper,
+                _ => throw new ArgumentOutOfRangeException(nameof(stage))
+            };
             if (definition == null || definition.stageId != id || definition.order != stage)
                 throw new InvalidDataException($"Missing or incorrect Stage{stage} catalog entry.");
 

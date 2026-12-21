@@ -116,9 +116,9 @@ namespace SashimiBoy
                     current.currentStageId = SashimiBoyConstants.StageIds.Mackerel;
             }
 
-            // Continue from the former Day5 endpoint without replaying a clear.
+            // Continue from former endpoints without replaying a clear.
             // A post-work save already targets the following stage.
-            if (DayWorldRules.Active(current) && current.dayWorld.day is 6 or 7 &&
+            if (DayWorldRules.Active(current) && current.dayWorld.day is 6 or 7 or 8 &&
                 current.dayWorld.nightsSlept >= current.dayWorld.day - 1)
             {
                 string stageId = DayWorldRules.StageId(current);

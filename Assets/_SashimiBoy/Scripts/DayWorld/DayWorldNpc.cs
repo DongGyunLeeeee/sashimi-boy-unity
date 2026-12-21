@@ -130,7 +130,8 @@ namespace SashimiBoy
                 line.actionId == "jaehoon_enters" || line.actionId == "jaehoon_suit" ||
                 line.actionId == "jaehoon_eye_contact" || line.actionId == "jaehoon_menu" ||
                 line.actionId == "cheolsu_glass" || line.actionId == "kevin_looks_at_cheolsu" ||
-                line.actionId == "jaehoon_pause")
+                line.actionId == "jaehoon_pause" || line.actionId == "kevin_offers_flyer" ||
+                line.actionId == "seojin_takes_flyer")
                 DayWorldFlow.Instance?.Notice(line.text);
         }
         private IEnumerator HandshakeBeat(string caption)

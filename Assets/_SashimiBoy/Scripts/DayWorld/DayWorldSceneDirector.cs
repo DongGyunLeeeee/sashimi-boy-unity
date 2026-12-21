@@ -81,7 +81,7 @@ namespace SashimiBoy
             if (dayText != null) dayText.text = !active ? "SASHIMI BOY" : save.dayWorld.day switch
             {
                 1 => "첫째 날", 2 => "둘째 날", 3 => "셋째 날", 4 => "넷째 날",
-                5 => "다섯째 날", 6 => "여섯째 날", 7 => "일곱째 날", _ => ""
+                5 => "다섯째 날", 6 => "여섯째 날", 7 => "일곱째 날", 8 => "여덟째 날", _ => ""
             };
             if(objectiveText != null) objectiveText.text=DayWorldRules.Objective(save);
             if(continueButton != null) continueButton.interactable=active;

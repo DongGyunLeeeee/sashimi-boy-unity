@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a116f5b48c344d9e9d8d59da09b1cd52, type: 3}
+  m_Name: ConvictGrouper_HalfFilletFilletCache
+  m_EditorClassIdentifier: Assembly-CSharp::SashimiBoy.Stage03FilletCutCache
+  modelRole: ConvictGrouper_HalfFilletWholeFillet
+  remainingMeshes:
+  - {fileID: 4300000, guid: 75c9a293328f5cb43819536f14e1a25d, type: 2}
+  - {fileID: 4300000, guid: 37bc80066090e3e4caeb1e751b7a877c, type: 2}
+  - {fileID: 4300000, guid: 40c0a27c74fd6214d92c9012c8fea208, type: 2}
+  - {fileID: 4300000, guid: d7f11919b7ea9e44dbd6bdf2212c74ad, type: 2}
+  - {fileID: 4300000, guid: 9660180ffe89e0446aef285b5f18f344, type: 2}
+  - {fileID: 4300000, guid: 92639fa8bfcc7cf4285e5c3060f87ea3, type: 2}
+  - {fileID: 0}
+  surfaceMaterial: {fileID: 2100000, guid: 419d7f42667fb93468493c9b014585a8, type: 2}
+  capMaterial: {fileID: 2100000, guid: 9b9b30d7f3d1915448d7b6b4072f976b, type: 2}
+  cutPositions:
+  - -0.13
+  - -0.06499999
+  - 0
+  - 0.065000005
+  - 0.12999998
+  - 0.195

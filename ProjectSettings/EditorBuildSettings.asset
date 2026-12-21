@@ -44,4 +44,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_SashimiBoy/Scenes/Stage07_RoughscaleSole.unity
     guid: 9f875cdc017e7a74a893e7265ae212f8
+  - enabled: 1
+    path: Assets/_SashimiBoy/Scenes/Stage08_ConvictGrouper.unity
+    guid: dd34dc2d73081be4693eaed937877f10
   m_configObjects: {}

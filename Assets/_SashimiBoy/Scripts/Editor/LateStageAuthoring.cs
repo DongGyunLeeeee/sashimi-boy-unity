@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace SashimiBoy.EditorTools
 {
-    // Only the two new stage assets are written. Existing stations supply the
+    // Only the requested stage assets are written. Existing stations supply the
     // player, input, HUD, clock, cameras, serving plate and all 24 slot poses.
     public static class LateStageAuthoring
     {
@@ -25,7 +25,13 @@ namespace SashimiBoy.EditorTools
         }
 
         [MenuItem("Sashimi Boy/Stages 06 and 07/Build playable workstations")]
-        public static void ApplyBatch()
+        public static void ApplyBatch() => Generate(ManifestPath, 42, 6, 7);
+
+        [MenuItem("Sashimi Boy/Stage 08/Build playable workstation and Seojin")]
+        public static void ApplyGrouperBatch() =>
+            Generate("Docs/Development/STAGE08_FISH_ASSETS.json", 12, 8);
+
+        private static void Generate(string manifest, int modelCount, params int[] stages)
         {
             Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit Play Mode first.");
             for (int i=0;i<SceneManager.sceneCount;i++)
@@ -34,10 +40,20 @@ namespace SashimiBoy.EditorTools
                 Stage03PlayableAuthoring.ScenePath, Stage04PlayableAuthoring.ScenePath, Stage05PlayableAuthoring.ScenePath,
                 Stage03PlayableAuthoring.ChartPath, Stage04ChartAuthoring.ChartPath, Stage05ChartAuthoring.ChartPath};
             var before = protectedPaths.ToDictionary(p => p, Hash);
-            var models = JsonUtility.FromJson<Manifest>(File.ReadAllText(ManifestPath)).models;
-            Require(models.Length == 42, "Expected 41 authored pieces and the derived tail.");
+            if (stages.Contains(8))
+            {
+                foreach (int previous in new[] {6, 7})
+                {
+                    string path = new Builder(previous).ScenePath;
+                    before.Add(path, Hash(path));
+                    path = LateStageChartAuthoring.ChartPath(previous);
+                    before.Add(path, Hash(path));
+                }
+            }
+            var models = JsonUtility.FromJson<Manifest>(File.ReadAllText(manifest)).models;
+            Require(models.Length == modelCount && models.All(m => stages.Contains(m.stage)), "Unexpected model inventory.");
             var scenes = EditorBuildSettings.scenes.ToList();
-            foreach (int stage in new[] {6,7})
+            foreach (int stage in stages)
             {
                 var station = new Builder(stage);
                 station.Build(models.Where(m => m.stage == stage));
@@ -47,7 +63,7 @@ namespace SashimiBoy.EditorTools
             }
             EditorBuildSettings.scenes = scenes.ToArray();
             foreach (var pair in before) Require(Hash(pair.Key) == pair.Value, "Previous stage changed: " + pair.Key);
-            Debug.Log("[Stage06/07] Generated two workstations, six cutting surfaces and 24 slots per plate.");
+            Debug.Log("[LateStage] Workstations saved for " + string.Join(", ", stages));
         }
 
         private sealed class Builder
@@ -62,13 +78,14 @@ namespace SashimiBoy.EditorTools
             private LateStageAssembly rig;
             private LateStageChart stageChart;
             public string ScenePath => Game + "Scenes/" + sceneLabel + ".unity";
+            private const string EmployeePath = Game + "Art/Resources/Day8_seojin.prefab";
             private string AssemblyPath => root + "/Prefabs/PF_" + sceneLabel + ".prefab";
             private string MeshPath(string role) => root + "/Meshes/MS_" + species + "_" + role + ".asset";
 
             public Builder(int stage)
             {
                 this.stage = stage;
-                species = stage == 6 ? "Yellowtail" : "RoughscaleSole";
+                species = stage == 6 ? "Yellowtail" : stage == 7 ? "RoughscaleSole" : "ConvictGrouper";
                 root = Game + "Art/Generated/Stage0" + stage + species;
                 sceneLabel = "Stage0" + stage + "_" + species;
             }
@@ -93,10 +110,23 @@ namespace SashimiBoy.EditorTools
                     meshes.Add("Guts1", AssetDatabase.LoadAssetAtPath<Mesh>(prior+"Meshes/MS_Yellowtail_Guts1.asset"));
                     materials.Add("Guts1", AssetDatabase.LoadAssetAtPath<Material>(prior+"Materials/MAT_Yellowtail_Guts1.mat"));
                 }
+                if (stage == 8) SaveEmployee();
                 stageChart = LateStageChartAuthoring.Build(stage);
                 MakePrefab();
                 BindScene();
                 Normalize();
+            }
+
+            private void SaveEmployee()
+            {
+                // The character is spawned at the existing counter on days 6–8.
+                // Neither the shop scene nor the owner's prefab is rewritten.
+                var actor = Visual(null, "Day8_seojin", meshes["Seojin"], new[] {materials["Seojin"]});
+                try
+                {
+                    Require(PrefabUtility.SaveAsPrefabAsset(actor, EmployeePath), "Cannot save Seojin.");
+                }
+                finally { Object.DestroyImmediate(actor); }
             }
 
             private Material MakeMaterial(string role, Color colour, Texture2D image = null)
@@ -121,15 +151,16 @@ namespace SashimiBoy.EditorTools
                 {
                     rig=parent.AddComponent<LateStageAssembly>();
                     rig.stageNumber=stage;
-                    rig.servings = new GameObject[stage==6 ? 5 : 2];
+                    rig.servings = new GameObject[stage==6 ? 5 : stage==7 ? 2 : 1];
                     foreach (string role in meshes.Keys)
                     {
+                        if (role == "Seojin") continue;
                         var item=Visual(parent.transform,role,meshes[role],new[]{materials[role]});
                         if (role.StartsWith("Slice",StringComparison.Ordinal))
                         {
                             string path=root+"/Prefabs/PF_"+species+"_"+role+".prefab";
                             item.transform.SetParent(null,false);
-                            try { rig.servings[int.Parse(role.Substring(5))-1]=PrefabUtility.SaveAsPrefabAsset(item,path); }
+                            try { rig.servings[role == "Slice" ? 0 : int.Parse(role.Substring(5))-1]=PrefabUtility.SaveAsPrefabAsset(item,path); }
                             finally { Object.DestroyImmediate(item); }
                         }
                         else
@@ -138,13 +169,15 @@ namespace SashimiBoy.EditorTools
                             item.SetActive(false);
                         }
                     }
-                    if (stage==6) Yellowtail(); else RoughscaleSole();
+                    if (stage == 6) Yellowtail();
+                    else if (stage == 7) RoughscaleSole();
+                    else ConvictGrouper();
                     rig.portions=portions.ToArray();
                     rig.steps=steps.ToArray();
                     var whole=models["Whole"];
                     whole.localPosition=Vector3.up * -meshes["Whole"].bounds.min.y;
                     whole.gameObject.SetActive(true);
-                    Require(rig.servings.All(item=>item) && rig.steps.Length==LateStageChart.SectionCount &&
+                    Require(rig.servings.All(item=>item) && rig.steps.Length==LateStageChart.SectionCountFor(stage) &&
                         PrefabUtility.SaveAsPrefabAsset(parent,AssemblyPath)!=null,"Cannot save "+AssemblyPath);
                 }
                 finally { Object.DestroyImmediate(parent); }
@@ -171,6 +204,51 @@ namespace SashimiBoy.EditorTools
 
             private Vector3[] Along(string role, float from, float to, int count=15) =>
                 At(role,Enumerable.Range(0,count).Select(i=>Mathf.Lerp(from,to,i/(count-1f))).ToArray());
+
+            private void Duplicate(string source, string name)
+            {
+                var part = Visual(rig.transform, name, meshes[source], new[] {materials[source]});
+                part.SetActive(false);
+                models.Add(name, part.transform);
+                meshes.Add(name, meshes[source]);
+                materials.Add(name, materials[source]);
+            }
+
+            private void ConvictGrouper()
+            {
+                rig.incisions = Array.Empty<LineRenderer>();
+                rig.scaler = models["Scaler"];
+                rig.scalerGrip = new Vector3(0, -.0054f, .047f);
+                rig.scalerContact = new Vector3(0, -.0162f, -.102f);
+                Duplicate("Fillet", "FilletB");
+                Duplicate("SkinlessFillet", "SkinlessFilletB");
+                Duplicate("Skin", "SkinB");
+                foreach (string half in new[] {"HalfFilletB", "HalfFilletC", "HalfFilletD"})
+                    Duplicate("HalfFillet", half);
+
+                Add("Whole", 1, Along("Whole", -.195f, .14f), false, ("Scaled", 0, 0));
+                const float neck = .145f;
+                Add("Scaled", 0, At("Scaled", neck), false,
+                    ("Head", 0, neck - meshes["Head"].bounds.min.z),
+                    ("Headless", 0, neck - meshes["Headless"].bounds.max.z));
+                Add("Headless", 1, Along("Headless", -.15f, .19f), false,
+                    ("Spine", 0, 0), ("Fillet", .045f, .0525f), ("FilletB", -.045f, .0525f));
+                Add("Fillet", 1, Along("Fillet", -.15f, .15f), false,
+                    ("Skin", 0, 0), ("SkinlessFillet", 0, 0));
+                Add("FilletB", 1, Along("FilletB", -.15f, .15f), false,
+                    ("SkinB", 0, 0), ("SkinlessFilletB", 0, 0));
+                Add("SkinlessFillet", 1, Along("SkinlessFillet", -.16f, .16f), false,
+                    ("HalfFillet", .044f, 0), ("HalfFilletB", -.044f, 0));
+                Add("SkinlessFilletB", 1, Along("SkinlessFilletB", -.16f, .16f), false,
+                    ("HalfFilletC", .044f, 0), ("HalfFilletD", -.044f, 0));
+
+                // All halves have the same geometry. Only the per-surface cut
+                // progress differs. Keep one immutable clipping cache.
+                Portion("HalfFillet", 6);
+                var shared = portions[0].cutCache;
+                foreach (string role in new[] {"HalfFilletB", "HalfFilletC", "HalfFilletD"})
+                    BindPortion(role, shared, 6);
+            }
 
             private void Yellowtail()
             {
@@ -268,6 +346,11 @@ namespace SashimiBoy.EditorTools
                 var cap = MakeMaterial(role+"Flesh", SampleFlesh(source, (Texture2D)exterior.mainTexture));
                 var cache = BuildCache(source, exterior, cap, root+"/"+role+"Cuts.asset",
                     species+"_"+role, suffix => MeshPath(role+"_"+suffix));
+                BindPortion(role, cache, count);
+            }
+
+            private void BindPortion(string role, Stage03FilletCutCache cache, int count)
+            {
                 Require(cache.CutCount == count, role+" portion size differs from the chart.");
                 var surface = models[role].gameObject.AddComponent<Stage03FilletSurface>();
                 surface.meshFilter = surface.GetComponent<MeshFilter>();
@@ -346,8 +429,8 @@ namespace SashimiBoy.EditorTools
                 var sizes = assembly.servings.Select(slice=>BoundsOf(slice).size).ToArray();
                 float sx = Mathf.Max(.15f, pb.size.x * .70f), sz = Mathf.Max(.12f, pb.size.z * .65f);
                 controller.sliceUniformScale = Mathf.Min(sx / 6f / sizes.Max(s=>s.x), sz / 4f / sizes.Max(s=>s.z)) * .90f;
-                string fish = stage == 6 ? "방어" : "줄가자미";
-                string english = stage == 6 ? "YELLOWTAIL" : "ROUGHSCALE SOLE";
+                string fish = stage == 6 ? "방어" : stage == 7 ? "줄가자미" : "능성어";
+                string english = stage == 6 ? "YELLOWTAIL" : stage == 7 ? "ROUGHSCALE SOLE" : "CONVICT GROUPER";
                 string title = "STAGE 0"+stage;
                 foreach (var label in All<UnityEngine.UI.Text>(scene))
                 {
@@ -362,7 +445,8 @@ namespace SashimiBoy.EditorTools
                 hud.shared.fishTypeText.text = hud.shared.fishLabel = english + " / " + fish;
                 hud.startText.text = fish+" 손질\n\nSpace · 박자에 맞춰 손질\n" + (stage == 6
                     ? "와이어 · 내장 · 머리 · 턱 · 꼬리 · 뼈 · 껍질\n각 구간 70% · 네 부위 · 회 24점"
-                    : "내장 · 머리 · 꼬리 · 껍질 · 지느러미 · 양면 칼집\n각 구간 70% · 회 24점 · 뼈와 지느러미 다지기");
+                    : stage == 7 ? "내장 · 머리 · 꼬리 · 껍질 · 지느러미 · 양면 칼집\n각 구간 70% · 회 24점 · 뼈와 지느러미 다지기"
+                    : "비늘 · 머리 · 척추 · 껍질 · 필렛 나누기\n각 구간 70% · 네 반쪽 · 회 24점");
                 EditorUtility.SetDirty(controller);
                 EditorUtility.SetDirty(hud.shared);
                 Stage03PlayableAuthoring.Scan(scene);
@@ -376,6 +460,7 @@ namespace SashimiBoy.EditorTools
                 var paths = Directory.GetFiles(root,"*",SearchOption.AllDirectories).Concat(new[] {
                     ScenePath, ScenePath+".meta", chart, chart+".meta",
                     Game+"Data/Generated/Stage_0"+stage+"_"+species+".asset" });
+                if (stage == 8) paths = paths.Concat(new[] {EmployeePath, EmployeePath+".meta"});
                 foreach (string path in paths)
                 {
                     if (!new[] {".asset",".mat",".meta",".prefab",".unity"}.Contains(Path.GetExtension(path))) continue;

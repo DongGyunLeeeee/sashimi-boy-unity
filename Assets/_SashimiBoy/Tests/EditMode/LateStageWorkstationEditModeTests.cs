@@ -13,7 +13,7 @@ namespace SashimiBoy.Tests
         const string Game = "Assets/_SashimiBoy/";
         const float Tolerance = .0001f;
         static object Get(object target, string field) => RuntimeReflection.GetField(target, field);
-        static string Species(int stage) => stage == 6 ? "Yellowtail" : "RoughscaleSole";
+        static string Species(int stage) => stage == 6 ? "Yellowtail" : stage == 7 ? "RoughscaleSole" : "ConvictGrouper";
         static string Root(int stage) => $"{Game}Art/Generated/Stage0{stage}{Species(stage)}/";
 
         // Each row starts with the actual workpiece, followed by the newly detached pieces.
@@ -32,8 +32,17 @@ namespace SashimiBoy.Tests
             "HeadFillet", "TailFillet", "Spine", "RightFin", "LeftFin"
         };
 
+        static readonly string[] Grouper =
+        {
+            "Whole Scaled", "Scaled Head Headless", "Headless Spine Fillet FilletB",
+            "Fillet Skin SkinlessFillet", "FilletB SkinB SkinlessFilletB",
+            "SkinlessFillet HalfFillet HalfFilletB", "SkinlessFilletB HalfFilletC HalfFilletD",
+            "HalfFillet", "HalfFilletB", "HalfFilletC", "HalfFilletD"
+        };
+
         [TestCase(6)]
         [TestCase(7)]
+        [TestCase(8)]
         public void Workstation_BindsSavedSceneControllerPartsAndContacts(int stage)
         {
             string label = $"Stage0{stage}_{Species(stage)}";
@@ -59,12 +68,12 @@ namespace SashimiBoy.Tests
 
             var portions = (Component[])Get(rig, "portions");
             CollectionAssert.AreEqual(portions, (Component[])Get(controller, "fillets"));
-            Assert.That(portions.Length, Is.EqualTo(stage == 6 ? 4 : 2));
+            Assert.That(portions.Length, Is.EqualTo(stage == 7 ? 2 : 4));
             var steps = (object[])Get(rig, "steps");
-            Assert.That(steps.Length, Is.EqualTo(14));
-            var rows = stage == 6 ? Yellowtail : Roughscale;
-            int firstSlice = stage == 6 ? 10 : 9;
-            var retained = stage == 6 ? new[] { 0, 1, 7 } : new[] { 0, 5, 6, 8 };
+            Assert.That(steps.Length, Is.EqualTo(stage == 8 ? 11 : 14));
+            var rows = stage == 6 ? Yellowtail : stage == 7 ? Roughscale : Grouper;
+            int firstSlice = stage == 6 ? 10 : stage == 7 ? 9 : 7;
+            var retained = stage == 8 ? Array.Empty<int>() : stage == 6 ? new[] { 0, 1, 7 } : new[] { 0, 5, 6, 8 };
             for (int i = 0; i < steps.Length; i++)
             {
                 string[] roles = rows[i].Split(' ');
@@ -108,10 +117,10 @@ namespace SashimiBoy.Tests
             }
 
             var servings = (GameObject[])Get(rig, "servings");
-            Assert.That(servings.Length, Is.EqualTo(stage == 6 ? 5 : 2));
+            Assert.That(servings.Length, Is.EqualTo(stage == 6 ? 5 : stage == 7 ? 2 : 1));
             for (int i = 0; i < servings.Length; i++)
             {
-                string role = "Slice" + (i + 1);
+                string role = stage == 8 ? "Slice" : "Slice" + (i + 1);
                 Assert.That(AssetDatabase.GetAssetPath(servings[i]), Is.EqualTo($"{Root(stage)}Prefabs/PF_{Species(stage)}_{role}.prefab"));
                 Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(servings[i]), Is.Zero);
                 PositiveScale(servings[i].transform);
@@ -130,7 +139,7 @@ namespace SashimiBoy.Tests
             Assert.That(Get(controller, "autoStart"), Is.True);
             var clip = ((AudioSource)Get(clock, "audioSource")).clip;
             Assert.That(clip, Is.EqualTo(Get(chart, "music")));
-            string file = stage == 6 ? "yellowtail.wav" : "RoughscaleSole.wav";
+            string file = stage == 6 ? "yellowtail.wav" : stage == 7 ? "RoughscaleSole.wav" : "ConvictGrouper.wav";
             Assert.That(AssetDatabase.GetAssetPath(clip), Is.EqualTo($"{Game}Audio/Music/Stage_0{stage}_{Species(stage)}/{file}"));
             var cooking = Get(controller, "cooking");
             foreach (string field in new[] { "gameCamera", "body", "knifeRoot", "grip", "contact" })
@@ -140,8 +149,8 @@ namespace SashimiBoy.Tests
             var hud = Get(controller, "hudView");
             var shared = Get(hud, "shared");
             Assert.That(((Text)Get(shared, "stageTitleText")).text, Is.EqualTo($"STAGE 0{stage}"));
-            Assert.That(((Text)Get(shared, "fishTypeText")).text, Is.EqualTo(stage == 6 ? "YELLOWTAIL / 방어" : "ROUGHSCALE SOLE / 줄가자미"));
-            Assert.That(((Text)Get(hud, "startText")).text, Does.StartWith(stage == 6 ? "방어 손질" : "줄가자미 손질"));
+            Assert.That(((Text)Get(shared, "fishTypeText")).text, Is.EqualTo(stage == 6 ? "YELLOWTAIL / 방어" : stage == 7 ? "ROUGHSCALE SOLE / 줄가자미" : "CONVICT GROUPER / 능성어"));
+            Assert.That(((Text)Get(hud, "startText")).text, Does.StartWith(stage == 6 ? "방어 손질" : stage == 7 ? "줄가자미 손질" : "능성어 손질"));
             var slots = (Transform[])Get(controller, "plateSlots");
             Assert.That(slots.Length, Is.EqualTo(24));
             Assert.That(slots.Select(slot => slot.position).Distinct().Count(), Is.EqualTo(24));
@@ -156,6 +165,9 @@ namespace SashimiBoy.Tests
 
         static Mesh CheckModel(Transform part, int stage, string role)
         {
+            if (stage == 8 && (role == "FilletB" || role == "SkinlessFilletB" || role == "SkinB"))
+                role = role.Substring(0, role.Length - 1);
+            if (stage == 8 && role.StartsWith("HalfFillet", StringComparison.Ordinal)) role = "HalfFillet";
             if (role == "Cheek2") role = "Cheek";
             if (role == "Guts1") stage = 6;
             string textureRole = stage == 7 && role == "Tail" ? "Headless" : role;
@@ -173,13 +185,14 @@ namespace SashimiBoy.Tests
         {
             Assert.That(surface.transform, Is.EqualTo(target));
             var cache = (ScriptableObject)Get(surface, "cutCache");
-            Assert.That(AssetDatabase.GetAssetPath(cache), Is.EqualTo($"{Root(stage)}{target.name}Cuts.asset"));
+            string role = stage == 8 ? "HalfFillet" : target.name;
+            Assert.That(AssetDatabase.GetAssetPath(cache), Is.EqualTo($"{Root(stage)}{role}Cuts.asset"));
             Assert.That(RuntimeReflection.Invoke(cache, "get_IsValid"), Is.True);
             var cuts = (float[])Get(cache, "cutPositions");
             var remaining = (Mesh[])Get(cache, "remainingMeshes");
             Assert.That(remaining[0], Is.EqualTo(target.GetComponent<MeshFilter>().sharedMesh));
             Assert.That(Get(cache, "surfaceMaterial"), Is.EqualTo(target.GetComponent<MeshRenderer>().sharedMaterial));
-            Assert.That(cuts.Length, Is.EqualTo(stage == 6 ? 6 : 12));
+            Assert.That(cuts.Length, Is.EqualTo(stage == 7 ? 12 : 6));
             Assert.That(points.Length, Is.EqualTo(cuts.Length));
             Assert.That(remaining.Length, Is.EqualTo(cuts.Length + 1));
             Assert.That(remaining[cuts.Length] == null, Is.True);
@@ -260,6 +273,21 @@ namespace SashimiBoy.Tests
                 return;
             }
             Assert.That(wire == null, Is.True);
+            if (stage == 8)
+            {
+                Assert.That(marks, Is.Empty);
+                var scaler = (Transform)Get(rig, "scaler");
+                var mesh = CheckModel(scaler, stage, "Scaler");
+                Assert.That(mesh.bounds.Contains((Vector3)Get(rig, "scalerGrip")));
+                Assert.That(mesh.bounds.Contains((Vector3)Get(rig, "scalerContact")));
+                var actor = Resources.Load<GameObject>("Day8_seojin");
+                Assert.That(actor, Is.Not.Null);
+                var body = CheckModel(actor.transform, stage, "Seojin");
+                Assert.That(body.bounds.min.y, Is.EqualTo(0).Within(Tolerance));
+                Assert.That(body.bounds.size.y, Is.EqualTo(1.7f).Within(.01f));
+                Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(actor), Is.Zero);
+                return;
+            }
             Assert.That(marks.Length, Is.EqualTo(4));
             for (int i = 0; i < marks.Length; i++)
             {

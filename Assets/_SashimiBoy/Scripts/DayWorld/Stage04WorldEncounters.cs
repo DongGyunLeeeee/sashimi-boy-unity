@@ -7,7 +7,7 @@ namespace SashimiBoy
         public static void Bind(DayWorldSceneDirector director, SaveData save)
         {
             if (director == null || !DayWorldRules.Active(save)) return;
-            if (director.gameObject.scene.name == SashimiBoyConstants.Scenes.EquipmentShop && save.dayWorld.day is 6 or 7)
+            if (director.gameObject.scene.name == SashimiBoyConstants.Scenes.EquipmentShop && save.dayWorld.day is 6 or 7 or 8)
             {
                 BindShopEmployee(director, save);
                 return;
@@ -46,24 +46,49 @@ namespace SashimiBoy
             director.npcs = director.GetComponentsInChildren<DayWorldNpc>(true);
         }
 
-        // The owner still handles exchanges. Until Seojin has a dedicated model,
-        // the existing counter target plays the employee's dialogue in first person.
+        // Keep the existing first-person counter interaction. The two actors
+        // share a floor anchor, but only the owner can handle exchanges.
         static void BindShopEmployee(DayWorldSceneDirector director, SaveData save)
         {
-            bool due = DayWorldRules.RequiredNpc(save) == "seojin";
+            const string model = "Day8_seojin";
+            bool due = DayWorldRules.NpcAvailable(save, save.dayWorld.day, "seojin");
+            var visual = director.transform.Find(model);
+            if (visual != null) visual.gameObject.SetActive(due);
             var label = director.transform.Find("ShopPrompt")?.GetComponent<TextMesh>();
             if (label != null) label.text = due ? "서진 · E" : "";
             if (!due) return;
             var counter = director.transform.Find("ShopService");
             var runner = director.transform.Find("DayWorldDialogue")?.GetComponent<DialogueRunner>();
-            if (counter == null || runner == null)
+            var owner = director.transform.Find("VenueAssets/Owner_EquipmentShopOwner");
+            if (counter == null || runner == null || owner == null)
             {
-                Debug.LogError("Seojin needs the shop counter and dialogue runner.");
+                Debug.LogError("Seojin needs the existing counter, owner anchor and dialogue runner.");
                 return;
+            }
+            if (visual == null)
+            {
+                var prefab = Resources.Load<GameObject>(model);
+                if (prefab == null)
+                {
+                    Debug.LogError("Missing shop employee prefab: " + model);
+                    return;
+                }
+                // ShopService is a scaled interaction volume. Parenting the mesh
+                // to the scene director preserves the supplied model proportions.
+                var actor = Object.Instantiate(prefab, owner.position, owner.rotation, director.transform);
+                actor.name = model;
             }
             var npc = counter.GetComponent<DayWorldNpc>();
             if (npc == null)
             {
+                // Extend only the top of the counter hit box to include the
+                // employee's face. The original aisle and lower edge stay fixed.
+                var box = counter.GetComponent<BoxCollider>();
+                if (box != null)
+                {
+                    box.size += Vector3.up * .5f;
+                    box.center += Vector3.up * .25f;
+                }
                 npc = counter.gameObject.AddComponent<DayWorldNpc>();
                 npc.npcId = "seojin";
                 npc.displayName = "서진";

@@ -31,19 +31,25 @@ namespace SashimiBoy
         public void Configure(int[] counts) => ConfigureSections(counts, 3);
         public void ConfigureMackerel(int[] counts) => ConfigureSections(counts, Stage05Chart.MackerelTurnPhase);
 
+        internal static int FirstSliceFor(int stage) => stage switch
+        {
+            6 => 10, 7 => 9, 8 => 7,
+            _ => throw new ArgumentOutOfRangeException(nameof(stage))
+        };
+
         public void ConfigureLateStage(int stage, int[] counts)
         {
-            bool yellowtail = stage == 6;
-            int first = yellowtail ? 10 : 9, surfaces = yellowtail ? 4 : 2, pieces = 24 / surfaces;
-            if ((!yellowtail && stage != 7) || counts == null || counts.Length != LateStageChart.SectionCount ||
+            if (stage < 6 || stage > 8) throw new ArgumentOutOfRangeException(nameof(stage));
+            int first = FirstSliceFor(stage), surfaces = stage == 7 ? 2 : 4, pieces = 24 / surfaces;
+            if (counts == null || counts.Length != LateStageChart.SectionCountFor(stage) ||
                 Array.Exists(counts, n => n < 1) ||
-                (!yellowtail && (counts[5] != 2 || counts[6] != 1 || counts[7] != 2)))
+                (stage == 7 && (counts[5] != 2 || counts[6] != 1 || counts[7] != 2)))
                 throw new ArgumentException("Invalid late-stage chart.");
             for (int i=first; i<first+surfaces; i++)
                 if (Stage03Chart.RequiredHitsFor(counts[i]) < pieces)
                     throw new ArgumentException("The work section cannot produce every slice.");
             FirstSlice=first; SliceCount=pieces; Slices=new int[surfaces];
-            TurnPhase=yellowtail ? int.MaxValue : LateStageChart.SoleTurnPhase;
+            TurnPhase = stage == 7 ? LateStageChart.SoleTurnPhase : int.MaxValue;
             opportunities=(int[])counts.Clone();
             Reset();
         }

@@ -10,7 +10,7 @@ namespace SashimiBoy
         public static DialogueLine[] LinesForNpc(int storyDay, DayWorldBeat storyBeat, string npcId)
         {
             if (storyDay < 1 || storyDay > DayWorldRules.LastPlayableDay) return System.Array.Empty<DialogueLine>();
-            if (storyDay == 6 || storyDay == 7)
+            if (storyDay is 6 or 7 or 8)
                 return Lines((storyDay, storyBeat, npcId) switch
                 {
                     (6, DayWorldBeat.AfterWorkConversation, "cheolsu") => "cheolsu_day6",
@@ -19,6 +19,9 @@ namespace SashimiBoy
                     (7, DayWorldBeat.Work, "seongho") => "seongho_day7",
                     (7, DayWorldBeat.EveningConversation, "jaehoon") => "jaehoon_day7",
                     (7, DayWorldBeat.ShopConversation, "seojin") => "seojin_day7",
+                    (8, DayWorldBeat.MorningConversation, "junseok") => "junseok_day8",
+                    (8, DayWorldBeat.AfterWorkConversation, "cheolsu") => "cheolsu_day8",
+                    (8, DayWorldBeat.ShopConversation, "seojin") => "seojin_day8",
                     _ => null
                 });
             if (storyDay == 5)
@@ -100,6 +103,9 @@ namespace SashimiBoy
                 case "seongho_day7": return SeonghoDaySeven();
                 case "jaehoon_day7": return JaehoonDaySeven();
                 case "seojin_day7": return SeojinDaySeven();
+                case "junseok_day8": return JunseokDayEight();
+                case "cheolsu_day8": return CheolsuDayEight();
+                case "seojin_day8": return SeojinDayEight();
                 default: return new DialogueLine[0];
             }
         }
