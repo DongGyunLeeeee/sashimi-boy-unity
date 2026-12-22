@@ -129,6 +129,7 @@ namespace SashimiBoy
             if (wire) wire.enabled = value;
             if (scaler)
             {
+                cook.UsingScaler = value;
                 scaler.gameObject.SetActive(value);
                 if (value) PoseScaler();
             }
@@ -261,6 +262,9 @@ namespace SashimiBoy
                 bool keep = Array.FindIndex(steps, CompletedSteps, s => s.target == piece) >= 0;
                 var end = piece == next ? Vector3.zero : keep ? Storage(piece) :
                     new Vector3(-.32f, 0, (j % 2 == 0 ? -.37f : .37f) + j * .03f);
+                // The grouper head is already on the +Z side of the neck.
+                // Send it out that way as the remaining body moves to centre.
+                if (stageNumber == 8 && section == 1 && !keep) end.z = .37f;
                 Move(piece, OnBoard(piece, end), !keep);
             }
             if (mince) Move(step.target, OnBoard(step.target, new Vector3(-.38f,0,0)), true);

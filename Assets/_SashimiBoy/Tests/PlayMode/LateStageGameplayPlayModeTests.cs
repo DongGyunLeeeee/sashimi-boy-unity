@@ -395,6 +395,19 @@ namespace SashimiBoy.Tests
                     var scaler = (Transform)Get(Parts, "scaler");
                     Vector3 grip = ((Transform)Get(Cooking, "grip")).position;
                     Assert.That(Vector3.Distance(scaler.TransformPoint((Vector3)Get(Parts, "scalerGrip")), grip), Is.LessThan(.001f));
+                    // The target is sampled on the fish surface. Measure the
+                    // rendered tool at the contact callback, independently of its marker.
+                    var vertices = scaler.GetComponent<MeshFilter>().sharedMesh.vertices;
+                    var pose = scaler.localToWorldMatrix;
+                    float distance = float.PositiveInfinity, lowest = float.PositiveInfinity;
+                    foreach (var vertex in vertices)
+                    {
+                        var world = pose.MultiplyPoint3x4(vertex);
+                        distance = Mathf.Min(distance, Vector3.Distance(world, expected));
+                        lowest = Mathf.Min(lowest, world.y);
+                    }
+                    Assert.That(distance, Is.LessThan(.0001f), $"Scaler missed the fish on hit {i + 1}");
+                    Assert.That(lowest, Is.EqualTo(expected.y).Within(.0001f), "Grip or back below tooth");
                     Assert.That(Vector3.Distance(scaler.TransformPoint((Vector3)Get(Parts, "scalerContact")), expected), Is.LessThan(.001f));
                 }
                 if (stage == 8 && (phase == 3 || phase == 4))
@@ -474,7 +487,10 @@ namespace SashimiBoy.Tests
                 Assert.That(Value<bool>(surface, "IsEmpty"), Is.True);
                 Assert.That(Slices, Is.EqualTo((owner + 1) * pieces));
             }
-            Call(controller, "AdvancePresentation", .8f);
+            if (stage == 8 && (phase == 1 || (phase >= 5 && phase <= 8)))
+                CheckGrouperTransfer(phase, outputs);
+            else
+                Call(controller, "AdvancePresentation", .8f);
             Call(controller, "TickAt", deadline + 921d);
             Assert.That(Value<bool>(Run, "Failed"), Is.False);
             Assert.That(Phase, Is.EqualTo(phase + 1));
@@ -498,6 +514,46 @@ namespace SashimiBoy.Tests
                 bool retained = Enumerable.Range(phase + 1, Sections - 1 - phase).Any(index => Target(index) == output);
                 Assert.That(output.gameObject.activeInHierarchy, Is.EqualTo(retained), output.name);
             }
+        }
+
+        private void CheckGrouperTransfer(int phase, Transform[] outputs)
+        {
+            // Include pieces waiting on either side and the next one coming
+            // back onto the board. Completed portions no longer have a mesh.
+            var ordered = phase switch
+            {
+                1 => new[] {outputs[1], outputs[0]}, // body, head along +Z
+                5 => new[] {Target(6), Target(7), Target(8)},
+                6 => new[] {Target(10), Target(9), Target(7), Target(8)},
+                7 => new[] {Target(10), Target(9), Target(8)},
+                8 => new[] {Target(10), Target(9)},
+                _ => throw new ArgumentOutOfRangeException(nameof(phase))
+            };
+            var board = ordered[0].parent;
+            var axis = phase == 1 ? board.forward : board.right;
+            var extentAxis = new Vector3(Mathf.Abs(axis.x), Mathf.Abs(axis.y), Mathf.Abs(axis.z));
+            var renderers = ordered.Select(t => t.GetComponent<MeshRenderer>()).ToArray();
+            int samples = 0;
+            for (int frame = 0; frame < 80; frame++)
+            {
+                if (Value<bool>(Parts, "Moving"))
+                {
+                    samples++;
+                    float last = float.NegativeInfinity;
+                    foreach (var renderer in renderers)
+                    {
+                        Assert.That(renderer.enabled && renderer.gameObject.activeInHierarchy, Is.True);
+                        var bounds = renderer.bounds;
+                        float centre = Vector3.Dot(bounds.center, axis);
+                        float radius = Vector3.Dot(bounds.extents, extentAxis);
+                        Assert.That(centre - radius, Is.GreaterThanOrEqualTo(last - .00001f),
+                            $"Section {phase + 1}, sample {frame}, overlap at {renderer.name}");
+                        last = centre + radius;
+                    }
+                }
+                Call(controller, "AdvancePresentation", .01f);
+            }
+            Assert.That(samples, Is.GreaterThan(40), "Expected to observe the transfer in motion.");
         }
 
         private static void AssertVisible(Transform item)

@@ -773,8 +773,8 @@ MonoBehaviour:
     - {fileID: 7284234075935621411}
     - {fileID: 8562478753937175020}
     origins:
-    - {x: 0.044, y: 0, z: 0}
     - {x: -0.044, y: 0, z: 0}
+    - {x: 0.044, y: 0, z: 0}
     fragments: []
   - target: {fileID: 518950375292074347}
     stroke: 1
@@ -863,8 +863,8 @@ MonoBehaviour:
   - {fileID: 7940688363623473297, guid: 7977b7d16d5b42d4a90869556c7922ca, type: 3}
   wire: {fileID: 0}
   scaler: {fileID: 8089241142122540017}
-  scalerGrip: {x: 0, y: -0.0054, z: 0.047}
-  scalerContact: {x: 0, y: -0.0162, z: -0.102}
+  scalerGrip: {x: 0.00017144, y: -0.00538233, z: 0.047}
+  scalerContact: {x: -0.011207, y: -0.0147444, z: -0.1062238}
   incisions: []
 --- !u!1 &3682764795066829198
 GameObject:

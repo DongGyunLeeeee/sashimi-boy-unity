@@ -98,6 +98,13 @@ namespace SashimiBoy.Tests
                     Assert.That(origins[0].z + front.min.z, Is.EqualTo(points[0].z).Within(Tolerance));
                     Assert.That(origins[1].z + rear.max.z, Is.EqualTo(points[0].z).Within(Tolerance));
                 }
+                if (stage == 8 && (i == 5 || i == 6))
+                {
+                    // The nearer piece starts on the inside of its storage lane.
+                    float outward = i == 5 ? 1f : -1f;
+                    float halfWidth = outputs[0].GetComponent<MeshFilter>().sharedMesh.bounds.size.x;
+                    Assert.That(outward * (origins[1].x - origins[0].x), Is.GreaterThan(halfWidth));
+                }
                 int portion = i - firstSlice;
                 if (portion >= 0 && portion < portions.Length)
                     CheckCache(stage, rig, portions[portion], target, points);
@@ -279,7 +286,10 @@ namespace SashimiBoy.Tests
                 var scaler = (Transform)Get(rig, "scaler");
                 var mesh = CheckModel(scaler, stage, "Scaler");
                 Assert.That(mesh.bounds.Contains((Vector3)Get(rig, "scalerGrip")));
-                Assert.That(mesh.bounds.Contains((Vector3)Get(rig, "scalerContact")));
+                var tooth = (Vector3)Get(rig, "scalerContact");
+                var vertices = mesh.vertices;
+                Assert.That(mesh.triangles.Any(i => Vector3.Distance(vertices[i], tooth) < .00001f),
+                    Is.True, "The contact must be a tooth on a rendered triangle.");
                 var actor = Resources.Load<GameObject>("Day8_seojin");
                 Assert.That(actor, Is.Not.Null);
                 var body = CheckModel(actor.transform, stage, "Seojin");

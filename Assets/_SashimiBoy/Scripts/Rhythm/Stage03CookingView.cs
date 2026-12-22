@@ -49,6 +49,7 @@ namespace SashimiBoy
         // The grouper's two skinning passes draw a laid-down blade. Rotate
         // around its length before anchoring the edge to the measured surface.
         internal bool PeelFlat { get; set; }
+        internal bool UsingScaler { get; set; }
         public bool IsStriking=>motionActive;
         public bool MotionPaused=>motionPaused;
         public bool ContactDelivered=>contactDelivered;
@@ -72,7 +73,10 @@ namespace SashimiBoy
             // A cut line has two equivalent axis directions. Keep the hilt on
             // its authored side instead of turning it through the fish and
             // making the attached body/eyes chase a backwards knife grip.
-            Vector3 bladeAxis=Vector3.Dot(authored,sweepAxis)<0f?-sweepAxis:sweepAxis;
+            // For the scaler, keep the handle towards the right hand even
+            // when the original blade is perpendicular to the sweep.
+            bool reverse = UsingScaler || Vector3.Dot(authored, sweepAxis) < 0f;
+            Vector3 bladeAxis = reverse ? -sweepAxis : sweepAxis;
             strokeRotation=Quaternion.AngleAxis(Vector3.SignedAngle(authored,bladeAxis,Vector3.up),Vector3.up)*knifeRotation;
             motionDuration=DurationForPhase(phase);motionElapsed=0;contactDelivered=false;
             contactAction=onContact;finishedAction=onFinished;motionActive=true;
@@ -108,6 +112,11 @@ namespace SashimiBoy
             float lift=phase==1||phase==4?.012f:phase==3?.12f:phase==8?.065f:.035f;
             Vector3 approach=new Vector3(-travel*.5f,lift,0);
             Vector3 follow=new Vector3(travel*.5f,phase==1||phase==4?.002f:.006f,0);
+            return StrokeArc(u, approach, follow);
+        }
+
+        private static Vector3 StrokeArc(float u, Vector3 approach, Vector3 follow)
+        {
             if(u<=ContactFraction)return Vector3.Lerp(approach,Vector3.zero,Mathf.SmoothStep(0,1,u/ContactFraction));
             if(u<=.78f)return Vector3.Lerp(Vector3.zero,follow,Mathf.SmoothStep(0,1,(u-ContactFraction)/(.78f-ContactFraction)));
             return Vector3.Lerp(follow,new Vector3(0,.035f,0),Mathf.SmoothStep(0,1,(u-.78f)/.22f));
@@ -115,12 +124,28 @@ namespace SashimiBoy
         private void PoseKnife(float progress)
         {
             if(knifeRoot==null||contact==null)return;
-            Vector3 offset=motionActive?StrokeOffset(motionPhase,progress):new Vector3(0,.035f,0);
-            float tilt=motionActive?(motionPhase==1||motionPhase==4?4f:motionPhase==3?0f:motionPhase==8?0f:12f)*Mathf.Sin(progress*Mathf.PI):0;
+            Vector3 offset = Vector3.up * .035f;
+            float tilt = 0f;
+            if (UsingScaler)
+            {
+                // Keep the handle above the raised fin. The short scrape
+                // meets the same timed contact as every knife stroke.
+                tilt = 36f;
+                if (motionActive)
+                    offset = StrokeArc(progress, new Vector3(-.020f, .025f, 0), new Vector3(.020f, .035f, 0));
+            }
+            else if (motionActive)
+            {
+                offset = StrokeOffset(motionPhase, progress);
+                float pitch = motionPhase == 1 || motionPhase == 4 ? 4f : motionPhase == 3 || motionPhase == 8 ? 0f : 12f;
+                tilt = pitch * Mathf.Sin(progress * Mathf.PI);
+            }
             Vector3 bladeForward=Vector3.ProjectOnPlane(strokeRotation*Vector3.forward,Vector3.up).normalized;
             // Pitch follows the selected blade facing too: a reversed draw
             // must not press the hilt (and Kevin's wrist) below the cut plane.
-            knifeRoot.rotation=motionActive?Quaternion.AngleAxis(tilt,Vector3.Cross(Vector3.up,bladeForward))*strokeRotation:strokeRotation;
+            knifeRoot.rotation = motionActive || UsingScaler
+                ? Quaternion.AngleAxis(tilt, Vector3.Cross(Vector3.up, bladeForward)) * strokeRotation
+                : strokeRotation;
             if (PeelFlat)
                 knifeRoot.rotation *= Quaternion.AngleAxis(82f, Vector3.forward);
             Vector3 target=motionActive?strokePoint+sweepAxis*offset.x+Vector3.up*offset.y:workPoint+Vector3.up*.035f;

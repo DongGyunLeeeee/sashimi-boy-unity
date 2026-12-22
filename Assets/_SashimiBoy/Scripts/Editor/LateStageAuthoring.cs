@@ -218,8 +218,12 @@ namespace SashimiBoy.EditorTools
             {
                 rig.incisions = Array.Empty<LineRenderer>();
                 rig.scaler = models["Scaler"];
-                rig.scalerGrip = new Vector3(0, -.0054f, .047f);
-                rig.scalerContact = new Vector3(0, -.0162f, -.102f);
+                // Centre of the handle section at z = 47 mm. Snap the cutting
+                // point to the projecting tooth on the supplied scaler mesh.
+                rig.scalerGrip = new Vector3(.00017144f, -.00538233f, .047f);
+                var tooth = new Vector3(-.011207f, -.0147444f, -.1062238f);
+                rig.scalerContact = meshes["Scaler"].vertices.OrderBy(v => (v - tooth).sqrMagnitude).First();
+                Require(Vector3.Distance(rig.scalerContact, tooth) < .0001f, "Check the scaler tooth against the source mesh.");
                 Duplicate("Fillet", "FilletB");
                 Duplicate("SkinlessFillet", "SkinlessFilletB");
                 Duplicate("Skin", "SkinB");
@@ -237,8 +241,10 @@ namespace SashimiBoy.EditorTools
                     ("Skin", 0, 0), ("SkinlessFillet", 0, 0));
                 Add("FilletB", 1, Along("FilletB", -.15f, .15f), false,
                     ("SkinB", 0, 0), ("SkinlessFilletB", 0, 0));
+                // Each pair stays in order as it slides towards its own side.
+                // The first half will return from the nearer storage position.
                 Add("SkinlessFillet", 1, Along("SkinlessFillet", -.16f, .16f), false,
-                    ("HalfFillet", .044f, 0), ("HalfFilletB", -.044f, 0));
+                    ("HalfFillet", -.044f, 0), ("HalfFilletB", .044f, 0));
                 Add("SkinlessFilletB", 1, Along("SkinlessFilletB", -.16f, .16f), false,
                     ("HalfFilletC", .044f, 0), ("HalfFilletD", -.044f, 0));
 
