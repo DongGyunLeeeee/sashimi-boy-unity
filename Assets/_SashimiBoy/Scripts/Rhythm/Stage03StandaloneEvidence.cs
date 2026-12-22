@@ -466,12 +466,18 @@ namespace SashimiBoy
             yield return WaitFor(() => SaveManager.Instance.Current.dayWorld.pendingStageClear == 3, 30f, "Day3 sleep");
             yield return Capture("day-three-clear");
             var clear = FindObjectsByType<DayWorldStageClearScreen>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
-            Require(!clear.continueButton.interactable, "Stage4 unexpectedly became playable.");
+            var continueButton = clear.continueButton;
+            Require(clear.gameObject.activeInHierarchy && continueButton != null &&
+                continueButton.IsActive() && continueButton.IsInteractable(),
+                "The Day3 clear screen did not offer Continue into Day4.");
             Require(clear.SaveCheckpointForExit(), "Actual final checkpoint save failed.");
             var disk = JsonUtility.FromJson<SaveData>(File.ReadAllText(SaveManager.Instance.SavePath));
             Require(disk.dayWorld.pendingStageClear == 3 && disk.HasEquipment(EquipmentId.Plugin) &&
                 disk.dayWorld.completedDialogues.Contains("3:cheolsu") && disk.dayWorld.completedDialogues.Contains("3:jaehoon"),
                 "Written validation-profile checkpoint is incomplete.");
+            Require(disk.dayWorld.day == 4 && disk.dayWorld.beat == DayWorldBeat.Wake &&
+                disk.IsStageUnlocked(SashimiBoyConstants.StageIds.Mullet),
+                "The saved Day3 clear checkpoint is not ready to continue into Day4 mullet work.");
             report.extendedCompleted = true;
         }
 

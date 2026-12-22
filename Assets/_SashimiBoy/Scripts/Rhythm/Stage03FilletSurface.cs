@@ -14,10 +14,12 @@ namespace SashimiBoy
         public MeshFilter meshFilter;
         public MeshRenderer meshRenderer;
         public int CutCount { get; private set; }
-        public int CutsPerFillet => Stage03FilletCutCache.ApprovedCutsPerFillet;
+        public int CutsPerFillet => cutCache != null ? cutCache.CutCount : Stage03FilletCutCache.ApprovedCutsPerFillet;
         public bool IsEmpty => CutCount == CutsPerFillet;
         public bool CuttingEnabled { get; private set; } = true;
         private Material[] cutMaterials;
+        private Stage05MackerelParts mackerel;
+        private LateStageAssembly lateStage;
 
         private void Awake()
         {
@@ -33,6 +35,8 @@ namespace SashimiBoy
             if (meshFilter == null || meshRenderer == null || meshFilter.gameObject != meshRenderer.gameObject)
                 throw new InvalidOperationException("Bind the same fillet MeshFilter and MeshRenderer.");
             cutCache = cache;
+            lateStage = GetComponentInParent<LateStageAssembly>(true);
+            mackerel = GetComponentInParent<Stage05MackerelParts>(true);
             cutMaterials = new[] { cache.surfaceMaterial, cache.capMaterial };
             ResetCuts();
         }
@@ -46,7 +50,7 @@ namespace SashimiBoy
             ApplyMesh();
         }
 
-        // The caller supplies the per-fillet ordinal (0..5). Repeating the same
+        // The caller supplies the per-fillet ordinal (0..11). Repeating the same
         // resolved note cannot remove a second piece. No object is spawned here.
         public bool TryCut(int expectedCutCount)
         {
@@ -58,14 +62,23 @@ namespace SashimiBoy
             return true;
         }
 
+        // The authored contact array is specific to the mackerel prefab. Earlier fish
+        // retain their original cache schema and established strike line.
+        public Vector3 ContactAt(int index)
+        {
+            if (lateStage != null) return lateStage.SurfacePoint(this, index);
+            if (mackerel != null) return meshFilter.transform.TransformPoint(mackerel.surfaceContacts[index]);
+            Bounds bounds = cutCache.remainingMeshes[0].bounds;
+            return meshFilter.transform.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, cutCache.cutPositions[index]));
+        }
+
         public Vector3 NextCutPosition
         {
             get
             {
                 if (cutCache == null || meshFilter == null) return transform.position;
-                float z = cutCache.cutPositions[Mathf.Clamp(CutCount, 0, CutsPerFillet - 1)];
-                Bounds bounds = cutCache.remainingMeshes[0].bounds;
-                return meshFilter.transform.TransformPoint(new Vector3(bounds.center.x, bounds.max.y, z));
+                int index = Mathf.Clamp(CutCount, 0, CutsPerFillet - 1);
+                return ContactAt(index);
             }
         }
 

@@ -1,0 +1,572 @@
+{
+  "issue": 98,
+  "driveFolders": {
+    "Stage08": "https://drive.google.com/drive/folders/1k-m4YAwSzh3EiDXTBHJHvrf9BxJIc0P4",
+    "Scaler": "https://drive.google.com/drive/folders/1A5ov74m2EF4Skpgnti769Kk1Pi60533t",
+    "Seojin": "https://drive.google.com/drive/folders/1ZWlkC7idbtnyPIFy3KG0r6RU3Kuc16Dz"
+  },
+  "rebuild": "Python 3.11+ and NumPy. Run python -B Tools/Development/derive-stage08-fish-meshes.py <sources> <new-output>. Place the original FBX and JPEG pairs under <sources>/Stage08/<role>/ with exact filenames. Copy the verified Stage08/*.obj files to Assets/_SashimiBoy/Art/Generated/Stage08ConvictGrouper/Inputs/.",
+  "coordinates": "Metres. Signed one-based source axes specify a proper rotation. Board +Z points to the head and +Y faces the player. Positive width and thickness fits align independently framed sources. The scaler has teeth down (-Y) with its grip toward +Z. Seojin faces +Z, centred on X and Z, with soles at Y=0 and stature fitted uniformly to 1.70 m after initial normalization.",
+  "geometry": "Position clustering preserves original per-corner UVs, with area-weighted normals. Open and non-manifold edge counts precede UV splitting. Meshes are for display only. The longitudinal split yields two narrow strips per fillet.",
+  "planesMetres": {
+    "neckZ": 0.145,
+    "filletCentreInHeadlessZ": 0.0525,
+    "halfFilletCentreX": 0.044
+  },
+  "models": [
+    {
+      "stage": 8,
+      "role": "Fillet",
+      "textureRole": "Fillet",
+      "axes": [
+        -1,
+        2,
+        -3
+      ],
+      "lengthMetres": 0.39,
+      "voxelResolution": 122,
+      "thicknessFit": 0.434,
+      "widthFit": 0.58,
+      "source": "tripo_convert_3c25dc15-cf38-4656-a9c1-72b11f8e78ce.fbx",
+      "sourceDriveId": "18mrSNiJ0yLAYpSIf05OZLQRzLerhanAz",
+      "sourceBytes": 153259484,
+      "sourceSha256": "b37be1be9ce37bfe254bbdadc1ee8899d5d2a0bde299b5e827eee4c684fae533",
+      "folder": "능성어필렛",
+      "texture": "raw_fish_fillet_3d_model_basecolor.jpg",
+      "textureDriveId": "1ysgdIPJmTHK4FMIlDvSAQ3zoMLOXAmFm",
+      "textureBytes": 8910582,
+      "textureSha256": "3da88cad3202274b9ab446c4e4c19e496faa1a20673436098e71b6dea634ac21",
+      "obj": "Fillet.obj",
+      "sha256": "fae2076cc6add51594eb1db6f863f8ca2f7c04fa4a4f00a7c10318ea435396e3",
+      "bytes": 5368516,
+      "sourceTriangles": 4981340,
+      "vertices": 19375,
+      "triangles": 39736,
+      "boundsMetres": [
+        {
+          "min": -0.0886708,
+          "max": 0.0886708
+        },
+        {
+          "min": -0.0231444,
+          "max": 0.0231444
+        },
+        {
+          "min": -0.195,
+          "max": 0.195
+        }
+      ],
+      "uvCornerReferences": 119208,
+      "openEdges": 0,
+      "nonManifoldEdges": 905
+    },
+    {
+      "stage": 8,
+      "role": "HalfFillet",
+      "textureRole": "HalfFillet",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.39,
+      "voxelResolution": 121,
+      "thicknessFit": 0.417,
+      "widthFit": 0.636,
+      "texture": "fish_fillet_3d_model_basecolor.jpg",
+      "textureDriveId": "1DckHDZxVF8MHSWyFRhpgy15CYxX277Gg",
+      "textureBytes": 5928268,
+      "textureSha256": "79dd7b0470fe186d735683d7119a95406c15aec310a833cd93e9d053fe61f30f",
+      "folder": "능성어필렛반쪽",
+      "source": "tripo_convert_3a3a6425-4bf8-4e4a-8626-4fa3b412667f.fbx",
+      "sourceDriveId": "16JK8xj4cuSYhBY9EqQKHaZowC43ZFdlO",
+      "sourceBytes": 152003772,
+      "sourceSha256": "582c1b3d5d632f43bc4260beab09f6a99d8cd5fa58ea6760b92da9fb3f263073",
+      "obj": "HalfFillet.obj",
+      "sha256": "7626410f0b05997872e70ddc19c6081edb3b34134e276df4e3b8edfc6e53cb41",
+      "bytes": 3186500,
+      "sourceTriangles": 4999420,
+      "vertices": 11810,
+      "triangles": 23953,
+      "boundsMetres": [
+        {
+          "min": -0.0429765,
+          "max": 0.0429765
+        },
+        {
+          "min": -0.0217721,
+          "max": 0.0217721
+        },
+        {
+          "min": -0.195,
+          "max": 0.195
+        }
+      ],
+      "uvCornerReferences": 71859,
+      "openEdges": 0,
+      "nonManifoldEdges": 307
+    },
+    {
+      "stage": 8,
+      "role": "Head",
+      "textureRole": "Head",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.205,
+      "voxelResolution": 80,
+      "thicknessFit": 1.1,
+      "widthFit": 1.14,
+      "texture": "fish_head_3d_model_basecolor.jpg",
+      "textureDriveId": "1HuD1Mv61nXoFmhDOvXFxOoMsDOjj3AJ5",
+      "textureBytes": 10716689,
+      "textureSha256": "a93338bed99b05798a399de1ceeb39d1665e07dc4c8da93dc4793a39e18c40ea",
+      "folder": "능성어머리",
+      "source": "tripo_convert_f1290640-3eab-4583-bdc7-0e8f1fbf91bc.fbx",
+      "sourceDriveId": "1uu8sMR2i0KohP3263C8g0VP3g3w5JH_l",
+      "sourceBytes": 139966780,
+      "sourceSha256": "b701e63d9e9cc5aee8ae4892e54a066e02f7b64d8b314fef587a32327d758399",
+      "obj": "Head.obj",
+      "sha256": "997b47429cc913fe7ed3ed7698e821ae82976551ab3fc76c7da194a148c02907",
+      "bytes": 4837046,
+      "sourceTriangles": 4949894,
+      "vertices": 17470,
+      "triangles": 35699,
+      "boundsMetres": [
+        {
+          "min": -0.1099761,
+          "max": 0.1099761
+        },
+        {
+          "min": -0.0565472,
+          "max": 0.0565472
+        },
+        {
+          "min": -0.1025,
+          "max": 0.1025
+        }
+      ],
+      "uvCornerReferences": 107097,
+      "openEdges": 0,
+      "nonManifoldEdges": 617
+    },
+    {
+      "stage": 8,
+      "role": "Headless",
+      "textureRole": "Headless",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.495,
+      "voxelResolution": 112,
+      "thicknessFit": 0.85,
+      "widthFit": 1.0,
+      "source": "tripo_convert_122cf700-bcde-45f9-ba36-e0d786fc50f1.fbx",
+      "sourceDriveId": "1Z9KPqdvRRtIp7agW8NASUUzh5yX9rD3j",
+      "sourceBytes": 143739484,
+      "sourceSha256": "cdd62d671911a325a016f7c364f0ae3b326d69189b93cb9d9ebebb8571c10ca4",
+      "folder": "능성어머리제거",
+      "texture": "raw_fish_3d_model_basecolor.jpg",
+      "textureDriveId": "1o75pvQx8vKTfZ6MZ_RUlKuxeZxMm3yi6",
+      "textureBytes": 10714579,
+      "textureSha256": "bf484fe775b86b36ff5350590933f6ff9a1bd40248f66cde3246a87731a71d1c",
+      "obj": "Headless.obj",
+      "sha256": "38822f85b02fa7ab54d3f27c76a7c6960d6add76cb395dc9cc8340041b7eda3f",
+      "bytes": 4038512,
+      "sourceTriangles": 4999450,
+      "vertices": 14678,
+      "triangles": 30166,
+      "boundsMetres": [
+        {
+          "min": -0.1171366,
+          "max": 0.1171366
+        },
+        {
+          "min": -0.0584122,
+          "max": 0.0584122
+        },
+        {
+          "min": -0.2475,
+          "max": 0.2475
+        }
+      ],
+      "uvCornerReferences": 90498,
+      "openEdges": 0,
+      "nonManifoldEdges": 693
+    },
+    {
+      "stage": 8,
+      "role": "Scaled",
+      "textureRole": "Scaled",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.7,
+      "voxelResolution": 127,
+      "thicknessFit": 0.729,
+      "widthFit": 0.822,
+      "source": "tripo_convert_ab1de7a1-2e89-4316-9745-bb64a11ff8c3.fbx",
+      "sourceDriveId": "10vNIUh_f2-5p5SOdzXDksLqci1CeJRmz",
+      "sourceBytes": 140463692,
+      "sourceSha256": "1a0b517f3a31369db3e5ba32fc7cc36f0505d3df82bc294c3d3eff5fd5445d2b",
+      "folder": "능성어비늘제거",
+      "texture": "grouper_fish_3d_model_basecolor.jpg",
+      "textureDriveId": "1v9JXxMegz5VnN8IlLw7Q9o6odn48kiOV",
+      "textureBytes": 11390475,
+      "textureSha256": "22ecf395089375f5d88e4ba8660512915eaa8c4edc614fb9533712696a4b1a5c",
+      "obj": "Scaled.obj",
+      "sha256": "2f3de6f11bbb4e0699e466c18d6438b87a27718c3faf4d2114eb47411b5e97e5",
+      "bytes": 3743871,
+      "sourceTriangles": 4928938,
+      "vertices": 13410,
+      "triangles": 28228,
+      "boundsMetres": [
+        {
+          "min": -0.1243214,
+          "max": 0.1243214
+        },
+        {
+          "min": -0.066191,
+          "max": 0.066191
+        },
+        {
+          "min": -0.35,
+          "max": 0.35
+        }
+      ],
+      "uvCornerReferences": 84684,
+      "openEdges": 0,
+      "nonManifoldEdges": 1059
+    },
+    {
+      "stage": 8,
+      "role": "Scaler",
+      "textureRole": "Scaler",
+      "axes": [
+        -2,
+        -3,
+        1
+      ],
+      "lengthMetres": 0.22,
+      "voxelResolution": 168,
+      "thicknessFit": 1.0,
+      "widthFit": 1.0,
+      "handleSlopeXZ": 0.4,
+      "source": "tripo_convert_be3fdf9d-4b0e-4b43-a888-5c1a7a6ed6c6.fbx",
+      "sourceDriveId": "1fU395VauC6jGI9sJ4R_OeOhUwCdUvsKz",
+      "sourceBytes": 154823020,
+      "sourceSha256": "93deec06e86ab3203437fef0c5615527f7cd32e0bc2f98fd73b0ebaf8e72503e",
+      "folder": "비늘제거기",
+      "texture": "metal_veggie_slicer_3d_model_basecolor.jpg",
+      "textureDriveId": "1jRVmBjUoboQ8UFzGjd7ICURtF7rk1mqw",
+      "textureBytes": 5960448,
+      "textureSha256": "de2779e6c2826d3d3ddd0edf90f0e98fc6cad2f457820d3777886c0e5d2164a8",
+      "obj": "Scaler.obj",
+      "sha256": "004bdfbeba7ae7028add15c05764fe4a57c9e1e040c18cab3c67568882567624",
+      "bytes": 4834972,
+      "sourceTriangles": 4976038,
+      "vertices": 17631,
+      "triangles": 35765,
+      "boundsMetres": [
+        {
+          "min": -0.0210244,
+          "max": 0.0210244
+        },
+        {
+          "min": -0.0168142,
+          "max": 0.0168142
+        },
+        {
+          "min": -0.11,
+          "max": 0.11
+        }
+      ],
+      "uvCornerReferences": 107295,
+      "openEdges": 0,
+      "nonManifoldEdges": 400
+    },
+    {
+      "stage": 8,
+      "role": "Seojin",
+      "textureRole": "Seojin",
+      "axes": [
+        1,
+        3,
+        -2
+      ],
+      "lengthMetres": 0.319,
+      "voxelResolution": 251,
+      "thicknessFit": 1.0,
+      "widthFit": 1.0,
+      "heightMetres": 1.7,
+      "texture": "realistic_human_3d_model_basecolor.jpg",
+      "textureDriveId": "1ZEsHqZGaD9FFonVPY464JAnmhnkocKDl",
+      "textureBytes": 4809658,
+      "textureSha256": "3d55c82bfe6345cf1c0a6b9b5bb600655cf528d6623e80bf8a25b4f8d14840cc",
+      "folder": "서진",
+      "source": "tripo_convert_1a76bdff-edc2-4371-a105-584e6ee77d01.fbx",
+      "sourceDriveId": "1p_KAIkADJRbCH-Z_LT02GqAxKM4lrRFR",
+      "sourceBytes": 61828316,
+      "sourceSha256": "f642a265a8eeee37b0eac74780ab8af238256b54eb84fcb95d804f548ac8c264",
+      "obj": "Seojin.obj",
+      "sha256": "8fe5b0cff81859e3218445309abf1e5bd7fed74c7568d4228354d7ab33f0356b",
+      "bytes": 16712196,
+      "sourceTriangles": 1985250,
+      "vertices": 60855,
+      "triangles": 122624,
+      "boundsMetres": [
+        {
+          "min": -0.295314,
+          "max": 0.295314
+        },
+        {
+          "min": 0.0,
+          "max": 1.7
+        },
+        {
+          "min": -0.1591673,
+          "max": 0.1591673
+        }
+      ],
+      "uvCornerReferences": 367872,
+      "openEdges": 0,
+      "nonManifoldEdges": 653
+    },
+    {
+      "stage": 8,
+      "role": "Skin",
+      "textureRole": "Skin",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.39,
+      "voxelResolution": 102,
+      "thicknessFit": 1.1,
+      "widthFit": 0.59,
+      "texture": "textured_rock_3d_model_basecolor.jpg",
+      "textureDriveId": "1x5SKNAllfwH96sX4L5RTc4jxHzBe_H7i",
+      "textureBytes": 11493261,
+      "textureSha256": "227ac95cbbae481efb141f42522190eaece07f71292b5c32a93034f56d1b4cf1",
+      "folder": "능성어껍질",
+      "source": "tripo_convert_ac28c6cc-5799-499a-b5a8-4f67d4b1e15c.fbx",
+      "sourceDriveId": "1USmX7b_z-y8DN7jqRN2eOxbZKpZZnJyf",
+      "sourceBytes": 147736540,
+      "sourceSha256": "3bbc8cf264fd4cc66468ee03d87e912695b19fc46062bcb5378a3f4a65206492",
+      "obj": "Skin.obj",
+      "sha256": "942702fd22ac706ca08e94c1ac788a40345f668972ce4298463fb00028ca522d",
+      "bytes": 1659482,
+      "sourceTriangles": 4992232,
+      "vertices": 6193,
+      "triangles": 12536,
+      "boundsMetres": [
+        {
+          "min": -0.0883944,
+          "max": 0.0883944
+        },
+        {
+          "min": -0.0035381,
+          "max": 0.0035381
+        },
+        {
+          "min": -0.195,
+          "max": 0.195
+        }
+      ],
+      "uvCornerReferences": 37608,
+      "openEdges": 0,
+      "nonManifoldEdges": 236
+    },
+    {
+      "stage": 8,
+      "role": "SkinlessFillet",
+      "textureRole": "SkinlessFillet",
+      "axes": [
+        -1,
+        2,
+        -3
+      ],
+      "lengthMetres": 0.39,
+      "voxelResolution": 122,
+      "thicknessFit": 0.216,
+      "widthFit": 0.58,
+      "source": "tripo_convert_d04af9da-add2-45f2-9124-6086b8249d05.fbx",
+      "sourceDriveId": "1n1HqmUXa8aYRX_54x5uBCbBqziTO3geq",
+      "sourceBytes": 154026604,
+      "sourceSha256": "2e24ef2d60e3450893ef5f88941e734d845d104da5895d14bda49668581957b8",
+      "folder": "능성어필렛껍질제거",
+      "texture": "raw_fish_fillet_3d_model_basecolor.jpg",
+      "textureDriveId": "1z_6gBDBXq9zWw4vwlhXjgXIveXnYbQu4",
+      "textureBytes": 6115149,
+      "textureSha256": "cd9a519d2604b8edf0a80a19e0bef5e300caad01dee00cff9b93262bba8fd9a0",
+      "obj": "SkinlessFillet.obj",
+      "sha256": "b7d69d3ed42c19f97361ab3be9a5bbd1e597a390baa635445a99e549dec4338e",
+      "bytes": 6573228,
+      "sourceTriangles": 4997302,
+      "vertices": 23605,
+      "triangles": 48227,
+      "boundsMetres": [
+        {
+          "min": -0.0893196,
+          "max": 0.0893196
+        },
+        {
+          "min": -0.0208306,
+          "max": 0.0208306
+        },
+        {
+          "min": -0.195,
+          "max": 0.195
+        }
+      ],
+      "uvCornerReferences": 144681,
+      "openEdges": 0,
+      "nonManifoldEdges": 841
+    },
+    {
+      "stage": 8,
+      "role": "Slice",
+      "textureRole": "Slice",
+      "axes": [
+        -2,
+        3,
+        -1
+      ],
+      "lengthMetres": 0.065,
+      "voxelResolution": 50,
+      "thicknessFit": 1.0,
+      "widthFit": 1.0,
+      "texture": "sushi_nigiri_3d_model_basecolor.jpg",
+      "textureDriveId": "1k1Z_mUMP40kyYxRATFtz-vDV_Xv8llDP",
+      "textureBytes": 4987808,
+      "textureSha256": "ecb4769b4d177b3abde18876fc3c558673a036ec21116e862c24d3b974c4801e",
+      "folder": "능성어단한점",
+      "source": "tripo_convert_7d0a7595-028c-4669-a66c-f8363d89c1a9.fbx",
+      "sourceDriveId": "1fXl6v1oUj15X4wTU38oxud02tO1l2toq",
+      "sourceBytes": 156873260,
+      "sourceSha256": "1300f9dcb06c27fb12e002330250223016ec69fb7978b0aca32b8ac969baa767",
+      "obj": "Slice.obj",
+      "sha256": "629ebb04de503710a0ba82f29551d110b5f7b838592a8aad1644d35ce187932f",
+      "bytes": 600183,
+      "sourceTriangles": 4999882,
+      "vertices": 2303,
+      "triangles": 4692,
+      "boundsMetres": [
+        {
+          "min": -0.007922,
+          "max": 0.007922
+        },
+        {
+          "min": -0.0097749,
+          "max": 0.0097749
+        },
+        {
+          "min": -0.0325,
+          "max": 0.0325
+        }
+      ],
+      "uvCornerReferences": 14076,
+      "openEdges": 0,
+      "nonManifoldEdges": 94
+    },
+    {
+      "stage": 8,
+      "role": "Spine",
+      "textureRole": "Spine",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.495,
+      "voxelResolution": 107,
+      "thicknessFit": 1.0,
+      "widthFit": 0.93,
+      "texture": "fish_fillet_3d_model_basecolor.jpg",
+      "textureDriveId": "1OpocE9AEXSvlkNUgzCi7NzvzZXH2tCm8",
+      "textureBytes": 8202595,
+      "textureSha256": "96591e085f4df410035497e87106a313370981dc36e4e06b49b14c5618b31dc8",
+      "folder": "능성어척추뼈",
+      "source": "tripo_convert_46b599b7-601d-4026-a7ca-ebd55dade47e.fbx",
+      "sourceDriveId": "1IEj1_k-i4PYBllbaW8flnF5vBquUsb0Y",
+      "sourceBytes": 149402780,
+      "sourceSha256": "025f74caa16d97b2f51183876e6bafce669369266c9f432ee14442f6a9bdaefb",
+      "obj": "Spine.obj",
+      "sha256": "2843be5de3cd719db79398346b8a219c3e5359fcf3295f244a033d705f2e67bd",
+      "bytes": 2055840,
+      "sourceTriangles": 4972360,
+      "vertices": 7553,
+      "triangles": 15637,
+      "boundsMetres": [
+        {
+          "min": -0.1168445,
+          "max": 0.1168445
+        },
+        {
+          "min": -0.0070959,
+          "max": 0.0070959
+        },
+        {
+          "min": -0.2475,
+          "max": 0.2475
+        }
+      ],
+      "uvCornerReferences": 46911,
+      "openEdges": 0,
+      "nonManifoldEdges": 453
+    },
+    {
+      "stage": 8,
+      "role": "Whole",
+      "textureRole": "Whole",
+      "axes": [
+        3,
+        2,
+        -1
+      ],
+      "lengthMetres": 0.7,
+      "voxelResolution": 127,
+      "thicknessFit": 0.58,
+      "widthFit": 0.81,
+      "texture": "grouper_fish_3d_model_basecolor.jpg",
+      "textureDriveId": "1eXVkDwLWtxUSnFwopLTEHxhLIrelum7V",
+      "textureBytes": 8330859,
+      "textureSha256": "66e2b10aca232c2a466915847b01d219a6bb28503a686a83e742bf762aafa804",
+      "folder": "능성어완전",
+      "source": "tripo_convert_87c83aac-47aa-458b-96b9-d28ceec5f762.fbx",
+      "sourceDriveId": "1UF6yXXfbukfFu4-Snoxv5oaz4Qp-CD-B",
+      "sourceBytes": 157275948,
+      "sourceSha256": "1c7234cfe16c3c2a5790a6e45dd9eaf2e4751f96986697ac1fa0d43d3ec6ae45",
+      "obj": "Whole.obj",
+      "sha256": "b0a4c286cad669d3318024d9244dcf614b0034444d38ec35eeacf9af12f51408",
+      "bytes": 3693508,
+      "sourceTriangles": 4979756,
+      "vertices": 13618,
+      "triangles": 27624,
+      "boundsMetres": [
+        {
+          "min": -0.1247606,
+          "max": 0.1247606
+        },
+        {
+          "min": -0.0647967,
+          "max": 0.0647967
+        },
+        {
+          "min": -0.35,
+          "max": 0.35
+        }
+      ],
+      "uvCornerReferences": 82872,
+      "openEdges": 0,
+      "nonManifoldEdges": 309
+    }
+  ]
+}

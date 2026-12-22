@@ -68,8 +68,8 @@ namespace SashimiBoy.EditorTools
             }
         }
 
-        private static void Npc(Transform parent, string name, string sourceName, string id, string displayName,
-            Vector3 position, float yaw, DialogueRunner runner)
+        internal static Transform Npc(Transform parent, string name, string sourceName, string id, string displayName,
+            Vector3 position, float yaw, DialogueRunner runner, int day = 3)
         {
             Transform root = Child(parent, name);
             root.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
@@ -88,7 +88,7 @@ namespace SashimiBoy.EditorTools
             PrefabUtility.RecordPrefabInstancePropertyModifications(visual);
             var npc = root.GetComponent<DayWorldNpc>();
             if (npc == null) npc = root.gameObject.AddComponent<DayWorldNpc>();
-            npc.npcId = id; npc.displayName = displayName; npc.day = 3; npc.runner = runner;
+            npc.npcId = id; npc.displayName = displayName; npc.day = day; npc.runner = runner;
             npc.faceAnchor = Child(root, "FaceAnchor");
             npc.faceAnchor.localPosition = new Vector3(0f, 1.56f, .10f);
             npc.faceAnchor.localRotation = Quaternion.identity;
@@ -99,6 +99,7 @@ namespace SashimiBoy.EditorTools
             collision.isTrigger = false;
             Label(root, "NpcName", displayName, new Vector3(0f, 1.98f, 0f), 180f, .022f);
             EditorUtility.SetDirty(npc);
+            return root;
         }
 
         private static void PluginStation(Transform world)

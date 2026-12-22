@@ -43,6 +43,7 @@ namespace SashimiBoy
         public bool HeadRemoved => head != null && head.IsDetached;
         public bool HasBody => BodyState != FlounderBodyState.Hidden;
         public bool TwoFilletPreparation { get; private set; }
+        public Stage05MackerelParts Mackerel { get; private set; }
         public int RemovedSkinCount { get; private set; }
         public int SeparatedWholeFilletCount { get; private set; }
         public GameObject ActiveBodyObject { get; private set; }
@@ -57,8 +58,9 @@ namespace SashimiBoy
         private void Initialize()
         {
             if (initialized) return;
+            Mackerel = GetComponent<Stage05MackerelParts>();
             if (bodyPivot == null || detachedPartsRoot == null || head == null ||
-                bodyStates.Length != 6 || fillets.Length != 4 || filletStorageAnchors.Length != 4)
+                bodyStates.Length != 6 || (Mackerel == null && (fillets.Length != 4 || filletStorageAnchors.Length != 4)))
                 throw new InvalidOperationException("Incomplete Stage03 flounder assembly binding.");
             for (int i = 0; i < bodyStates.Length; i++)
                 if (bodyStates[i] == null) throw new InvalidOperationException("Missing flounder body state " + i);
@@ -109,28 +111,50 @@ namespace SashimiBoy
         public void BeginTwoFilletPreparation()
         {
             Initialize();
-            if (skinnedBodyStates.Length != 2 || skins.Length != 2 || wholeFillets.Length != 2 ||
-                skinStorageAnchors.Length != 2 || wholeFilletStorageAnchors.Length != 2)
+            if ((Mackerel == null && (skinnedBodyStates.Length != 2 || skins.Length != 2 || skinStorageAnchors.Length != 2)) ||
+                wholeFillets.Length != 2 || wholeFilletStorageAnchors.Length != 2)
                 throw new InvalidOperationException("Incomplete two-side flounder preparation binding.");
             for (int i = 0; i < 2; i++)
             {
-                if (skinnedBodyStates[i] == null || skins[i] == null || wholeFillets[i] == null ||
-                    skinStorageAnchors[i] == null || wholeFilletStorageAnchors[i] == null)
+                if ((Mackerel == null && (skinnedBodyStates[i] == null || skins[i] == null || skinStorageAnchors[i] == null)) ||
+                    wholeFillets[i] == null || wholeFilletStorageAnchors[i] == null)
                     throw new InvalidOperationException("Missing physical flounder side " + i);
-                skins[i].storageAnchor = skinStorageAnchors[i];
+                if (Mackerel == null)
+                {
+                    skins[i].storageAnchor = skinStorageAnchors[i];
+                    skins[i].CaptureAuthoredPose();
+                }
                 wholeFillets[i].storageAnchor = wholeFilletStorageAnchors[i];
-                skins[i].CaptureAuthoredPose();
                 wholeFillets[i].CaptureAuthoredPose();
             }
             TwoFilletPreparation = true;
             ResetAssembly();
         }
 
+        // The six serialized slots in the shared assembly represent successive body
+        // meshes. In Stage5 they are whole, headless, trimmed, opened, back and bone.
+        internal bool TryTrimMackerel(bool removeGuts)
+        {
+            if (Mackerel == null || !TwoFilletPreparation || !HeadRemoved || IsTurningOver || IsBackFacing) return false;
+            if (removeGuts)
+            {
+                if (BodyState != FlounderBodyState.FilletRemoved1 || !Mackerel.tail.IsStored ||
+                    !Mackerel.guts.TrySeparate(detachedPartsRoot)) return false;
+                ShowBody(FlounderBodyState.FilletRemoved2);
+            }
+            else
+            {
+                if (BodyState != FlounderBodyState.HeadRemovedFish || !Mackerel.tail.TrySeparate(detachedPartsRoot)) return false;
+                ShowBody(FlounderBodyState.FilletRemoved1);
+            }
+            return true;
+        }
+
         public bool TryRemoveSkin(int side)
         {
             Initialize();
             if (!TwoFilletPreparation || !HeadRemoved || IsTurningOver || side < 0 || side > 1 ||
-                side != RemovedSkinCount || SeparatedWholeFilletCount != side ||
+                Mackerel != null || side != RemovedSkinCount || SeparatedWholeFilletCount != side ||
                 IsBackFacing != (side == 1) || !skins[side].TrySeparate(detachedPartsRoot)) return false;
             RemovedSkinCount++;
             ShowBody(side == 0 ? FlounderBodyState.FilletRemoved1 : FlounderBodyState.FilletRemoved3);
@@ -141,11 +165,12 @@ namespace SashimiBoy
         {
             Initialize();
             if (!TwoFilletPreparation || !HeadRemoved || IsTurningOver || side < 0 || side > 1 ||
-                side != SeparatedWholeFilletCount || RemovedSkinCount != side + 1 ||
+                side != SeparatedWholeFilletCount || (Mackerel != null ? !Mackerel.BothStored : RemovedSkinCount != side + 1) ||
                 IsBackFacing != (side == 1) || !wholeFillets[side].TrySeparate(detachedPartsRoot)) return false;
             SeparatedWholeFilletCount++;
             DetachedFilletCount = SeparatedWholeFilletCount;
-            ShowBody(side == 0 ? FlounderBodyState.FilletRemoved2 : FlounderBodyState.FilletRemoved4);
+            ShowBody(side == 1 ? FlounderBodyState.FilletRemoved4 :
+                Mackerel != null ? FlounderBodyState.FilletRemoved3 : FlounderBodyState.FilletRemoved2);
             return true;
         }
 
@@ -161,12 +186,14 @@ namespace SashimiBoy
             Initialize();
             if (deltaTime <= 0f || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
             head.AdvancePresentation(deltaTime);
+            if (Mackerel != null) Mackerel.Advance(deltaTime);
             for (int i = 0; i < fillets.Length; i++) fillets[i].AdvancePresentation(deltaTime);
             if (TwoFilletPreparation)
                 for (int i = 0; i < 2; i++)
                 {
-                    skins[i].AdvancePresentation(deltaTime);
                     wholeFillets[i].AdvancePresentation(deltaTime);
+                    if (Mackerel != null) continue;
+                    skins[i].AdvancePresentation(deltaTime);
                     // Discarded skin is never presented as an edible stored fillet.
                     if (skins[i].IsStored) skins[i].gameObject.SetActive(false);
                 }
@@ -185,15 +212,15 @@ namespace SashimiBoy
 
         private bool AllWholePartsStored()
         {
-            if (!head.IsStored) return false;
+            if (!head.IsStored || (Mackerel != null && !Mackerel.BothStored)) return false;
             for (int i = 0; i < 2; i++)
-                if (!skins[i].IsStored || !wholeFillets[i].IsStored) return false;
+                if ((Mackerel == null && !skins[i].IsStored) || !wholeFillets[i].IsStored) return false;
             return true;
         }
 
         private bool AllPartsStored()
         {
-            if (!head.IsStored) return false;
+            if (!head.IsStored || (Mackerel != null && !Mackerel.BothStored)) return false;
             for (int i = 0; i < fillets.Length; i++)
                 if (!fillets[i].IsStored) return false;
             return true;
@@ -209,6 +236,7 @@ namespace SashimiBoy
         {
             Initialize();
             head.ResetToAuthoredPose();
+            if (Mackerel != null) Mackerel.ResetParts();
             for (int i = 0; i < fillets.Length; i++) fillets[i].ResetToAuthoredPose();
             for (int i = 0; i < skins.Length; i++) if (skins[i] != null) skins[i].ResetToAuthoredPose();
             for (int i = 0; i < wholeFillets.Length; i++) if (wholeFillets[i] != null) wholeFillets[i].ResetToAuthoredPose();
@@ -226,7 +254,7 @@ namespace SashimiBoy
             ActiveBodyObject = null;
             for (int i = 0; i < bodyStates.Length; i++)
             {
-                bool active = i == (int)state && !(TwoFilletPreparation &&
+                bool active = i == (int)state && !(TwoFilletPreparation && Mackerel == null &&
                     (state == FlounderBodyState.FilletRemoved1 || state == FlounderBodyState.FilletRemoved3));
                 bodyStates[i].SetActive(active);
                 if (active) ActiveBodyObject = bodyStates[i];

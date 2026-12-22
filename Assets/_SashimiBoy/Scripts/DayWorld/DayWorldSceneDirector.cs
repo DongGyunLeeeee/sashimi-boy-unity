@@ -78,15 +78,23 @@ namespace SashimiBoy
         public void Refresh(SaveData save)
         {
             bool active=DayWorldRules.Active(save);
-            if(dayText != null) dayText.text=active ? (save.dayWorld.day==1 ? "첫째 날" : save.dayWorld.day==2 ? "둘째 날" : "셋째 날") : "SASHIMI BOY";
+            if (dayText != null) dayText.text = !active ? "SASHIMI BOY" : save.dayWorld.day switch
+            {
+                1 => "첫째 날", 2 => "둘째 날", 3 => "셋째 날", 4 => "넷째 날",
+                5 => "다섯째 날", 6 => "여섯째 날", 7 => "일곱째 날", 8 => "여덟째 날", _ => ""
+            };
             if(objectiveText != null) objectiveText.text=DayWorldRules.Objective(save);
             if(continueButton != null) continueButton.interactable=active;
             if (stageClearScreen != null) stageClearScreen.Refresh(save);
             else if (completeRoot != null) completeRoot.SetActive(false);
-            if(npcs != null) foreach(var npc in npcs) if(npc != null) npc.gameObject.SetActive(DayWorldRules.NpcAvailable(save,npc.day,npc.npcId));
+            Stage04WorldEncounters.Bind(this, save);
+            if(npcs != null) foreach(var npc in npcs) if(npc != null) npc.gameObject.SetActive(
+                DayWorldRules.NpcAvailable(save,npc.day,npc.npcId) && DayWorldRules.NpcSceneAvailable(save,npc.npcId,gameObject.scene.name));
+            Stage04HomeEquipment.Bind(this, save);
             if(equipmentStations != null) foreach(var station in equipmentStations) if(station != null) station.Refresh();
             SetLabelVisible("BedLabel", DayWorldRules.BedAvailable(save));
-            SetLabelVisible("ShopPrompt", DayWorldRules.ShopAvailable(save));
+            SetLabelVisible("ShopPrompt", DayWorldRules.ShopAvailable(save) ||
+                active && DayWorldRules.RequiredNpc(save) == "seojin");
             SetLabelVisible("VenueAssets/Owner_EquipmentShopOwner", DayWorldRules.ShopAvailable(save));
             SetLabelVisible("VenueAssets/Owner_EquipmentShopOwner_Collision", DayWorldRules.ShopAvailable(save));
             if (active && legacyNpcRoots != null) foreach (var legacy in legacyNpcRoots) legacy.SetActive(false);

@@ -17,9 +17,9 @@ MonoBehaviour:
   order: 5
   fishType: 4
   hiphopGenre: Lo-fi HipHop / Cloud Rap
-  bpm: 76
+  bpm: 69.05
   defaultDifficulty: 1
-  sceneName: FishStageTemplate
+  sceneName: Stage05_Mackerel
   requiredPreviousStageId: STAGE_04_MULLET
   nextStageId: STAGE_06_YELLOWTAIL
   rewardEquipment: 4

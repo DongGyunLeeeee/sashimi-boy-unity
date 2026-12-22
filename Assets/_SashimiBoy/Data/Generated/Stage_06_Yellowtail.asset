@@ -19,7 +19,7 @@ MonoBehaviour:
   hiphopGenre: Trap
   bpm: 140
   defaultDifficulty: 1
-  sceneName: FishStageTemplate
+  sceneName: Stage06_Yellowtail
   requiredPreviousStageId: STAGE_05_MACKEREL
   nextStageId: STAGE_07_ROUGHSCALE_SOLE
   rewardEquipment: 5

@@ -1,0 +1,106 @@
+{
+  "Whole": {
+    "obj": "Whole.obj",
+    "bytes": 2873590,
+    "sha256": "7ec550d455ca686e58d5879f49156f89c02ed2aadce2dca42869123a1638dab9",
+    "vertices": 10707,
+    "triangles": 21742,
+    "boundsMetres": [
+      {
+        "min": -0.10197794982382978,
+        "max": 0.10174650932662758
+      },
+      {
+        "min": -0.09687553731398073,
+        "max": 0.0976301009224808
+      },
+      {
+        "min": -0.34910045220108543,
+        "max": 0.347753361744697
+      }
+    ],
+    "uvCornerReferences": 65226,
+    "openEdges": 395,
+    "nonManifoldEdges": 690,
+    "source": "tripo_convert_682c2a7b-7537-4cd6-afea-274d66a3b1b7.fbx",
+    "sourceSha256": "4cc6ba8276b67dd6308f9c47c00b9537c3ab7acf9f09c2276b3d99c2ee3f119d"
+  },
+  "Head": {
+    "obj": "Head.obj",
+    "bytes": 3288738,
+    "sha256": "5b020b55f78f5b38a573214ac48406d4def88b46c117a83d0d25090b3d35ab98",
+    "vertices": 12017,
+    "triangles": 24646,
+    "boundsMetres": [
+      {
+        "min": -0.08686728106093808,
+        "max": 0.08683475486760724
+      },
+      {
+        "min": -0.0662135232463825,
+        "max": 0.06608116980053656
+      },
+      {
+        "min": -0.10984574392335192,
+        "max": 0.11
+      }
+    ],
+    "uvCornerReferences": 73938,
+    "openEdges": 676,
+    "nonManifoldEdges": 1180,
+    "source": "tripo_convert_94552652-64ec-4ee8-8d02-2a36c4a64364.fbx",
+    "sourceSha256": "b9319650c6f0e9590fd39b14ce89ffee9161d730e9c9883a8e62dc02e4b25885"
+  },
+  "Fillet": {
+    "obj": "Fillet.obj",
+    "bytes": 3715738,
+    "sha256": "013c6982ef40b5813b9faef3cb3f21514c6a5dc23344aab4f87fa928facd8fe7",
+    "vertices": 13704,
+    "triangles": 27857,
+    "boundsMetres": [
+      {
+        "min": -0.0836949812910904,
+        "max": 0.08333445395389805
+      },
+      {
+        "min": -0.036277729913037064,
+        "max": 0.03627006444155959
+      },
+      {
+        "min": -0.23441460125168828,
+        "max": 0.23500000000000001
+      }
+    ],
+    "uvCornerReferences": 83571,
+    "openEdges": 499,
+    "nonManifoldEdges": 908,
+    "source": "tripo_convert_cc962147-9269-49e9-b5d1-d2f87226a432.fbx",
+    "sourceSha256": "da424453adc67d78f2bc07a333236bb1508ab7eb2186f20afe565a843f08435b"
+  },
+  "Slice": {
+    "obj": "Slice.obj",
+    "bytes": 829808,
+    "sha256": "844ed1fe9f0bdfecaf852a6e90de2cc884ebef8e920521996833f8600a85cb18",
+    "vertices": 3071,
+    "triangles": 6439,
+    "boundsMetres": [
+      {
+        "min": -0.028638238220997436,
+        "max": 0.02866286059721856
+      },
+      {
+        "min": -0.01600562556675904,
+        "max": 0.016106716613940614
+      },
+      {
+        "min": -0.0318979793718328,
+        "max": 0.03183813765153001
+      }
+    ],
+    "uvCornerReferences": 19317,
+    "openEdges": 181,
+    "nonManifoldEdges": 552,
+    "source": "tripo_convert_2c9422b5-b524-4819-9888-baaf62ce8e39.fbx",
+    "sourceSha256": "f54bfa8463732a6a4f66f04918d4c8d7bd93177d61ea1a5cdff7d2657f2ea862"
+  }
+}
